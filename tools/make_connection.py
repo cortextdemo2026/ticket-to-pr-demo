@@ -3,9 +3,9 @@
     python tools/make_connection.py
 
 Creates $SNOWFLAKE_HOME/connections.toml (the demo shell points SNOWFLAKE_HOME at C:\\demo\\home\\.snowflake)
-with two profiles:
-  demo        role DEMO_AGENT_ROLE: what the ticket automation and Cortex Code use for the ticket flow
-  demo-admin  role DEMO_ADMIN: for running the setup scripts and building the agent, never used by the automation
+with one profile:
+  demo   role DEMO_AGENT_ROLE: what the ticket automation uses (only through cli.py)
+Setup scripts and deployments are run by a person in Snowsight with their own login, never through this profile.
 
 Login: key pair when DEMO_SNOWFLAKE_PRIVATE_KEY_FILE is set (recommended, see tools/make_keypair.py),
 otherwise user and password (new accounts may demand multi-factor authentication for that).
@@ -20,10 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-PROFILES = (
-    ("demo", "DEMO_AGENT_ROLE", "DEMO_AGENT_WH"),
-    ("demo-admin", "DEMO_ADMIN", "DEMO_AGENT_WH"),
-)
+PROFILES = (("demo", "DEMO_AGENT_ROLE", "DEMO_AGENT_WH"),)
 
 
 def read_env(path: Path) -> dict[str, str]:
@@ -53,7 +50,7 @@ def render(env: dict[str, str]) -> str:
         raise SystemExit(f"fill these in .env first: {', '.join(missing)}")
     blocks = []
     for name, role, warehouse in PROFILES:
-        # The ticket automation logs in as its own key-only user when one is configured; the admin profile is you.
+        # The ticket automation logs in as its own key-only user when one is configured.
         user = env["DEMO_SNOWFLAKE_USER"]
         if name == "demo" and _filled(env, "DEMO_SNOWFLAKE_AUTOMATION_USER"):
             user = env["DEMO_SNOWFLAKE_AUTOMATION_USER"]
@@ -84,7 +81,7 @@ def main() -> int:
         os.chmod(target, 0o600)
     except OSError:
         pass
-    print(f"wrote {target} (profiles: demo, demo-admin)")
+    print(f"wrote {target} (profile: demo)")
     return 0
 
 

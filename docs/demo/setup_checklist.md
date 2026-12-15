@@ -10,13 +10,14 @@ Everything is new: a new Snowflake trial account, a new Jira site, a new GitHub 
 
 ## 1. Snowflake trial (about 15 minutes)
 
-- [ ] Sign up for a free trial with a new email. Choose the **Enterprise** edition and an AWS or Azure region where Cortex Agents are available (pick a US region if unsure). Note the **account identifier** (`<orgname>-<accountname>`, from the account menu, "Copy account identifier").
-- [ ] Sign in to Snowsight as the first user (your trial admin). That user owns `ACCOUNTADMIN`.
-- [ ] Run `setup/00_roles_and_warehouses.sql` (replace `<YOUR_USER>` at the top) as `ACCOUNTADMIN`, then `01` and `02`.
-- [ ] Key pair for the automation login: `python tools/make_keypair.py` prints an `ALTER USER <YOUR_USER> SET RSA_PUBLIC_KEY='...'` statement and a `.env` line. Run the statement in Snowsight, paste the line into `.env`.
-- [ ] Fill in `.env`: `DEMO_SNOWFLAKE_ACCOUNT`, `DEMO_SNOWFLAKE_USER`, `DEMO_SNOWFLAKE_PRIVATE_KEY_FILE`.
-- [ ] `python tools/make_connection.py` writes the profiles `demo` (agent role) and `demo-admin`.
-- [ ] `setup/03_source_system.sql` as `DEMO_ETL_ROLE` (the simulated order system). It ends with an empty `LIST` of the landing folder.
+- [ ] Sign up with a new email. A plain self-service trial has **all AI features switched off** (Cortex Agents, AI functions, CoCo). Either add a credit card on the trial (Admin, Billing; the free credits are kept) or sign up through the dedicated Cortex Code trial (https://signup.snowflake.com/cortex-code, about $400 credit of which $40 is CoCo inference). Choose a US region (this demo used AWS US West 2). Note the **account identifier** (`<orgname>-<accountname>`, account menu, "Copy account identifier").
+- [ ] Check AI works: `SELECT AI_COMPLETE('llama3.1-8b', 'Say hello in five words.');` returns text. (`SNOWFLAKE.CORTEX.COMPLETE` is blocked on new accounts; do not use it.)
+- [ ] Sign in to Snowsight as the first user (your trial admin, role `ACCOUNTADMIN`). Note: a user created with a lower case name must be written in double quotes in SQL (`"myuser"`).
+- [ ] Run `setup/00_roles_and_warehouses.sql`, then `01` and `02`, as `ACCOUNTADMIN`. Nothing to edit: `00` uses the signed-in user.
+- [ ] Key pair for the automation: `python tools/make_keypair.py` (in the demo shell). It writes the private key outside the repo and prints the public key. Put the public key into `setup/04_automation_user.sql` (replace `<PUBLIC_KEY>`) and run it as `ACCOUNTADMIN`: it creates the key-only user `DEMO_AUTOMATION` with only `DEMO_AGENT_ROLE`. `DESC USER` must show a `RSA_PUBLIC_KEY_FP` starting `SHA256:`. Do not commit the edited file.
+- [ ] Fill in `.env`: `DEMO_SNOWFLAKE_ACCOUNT`, `DEMO_SNOWFLAKE_USER` (your own login), `DEMO_SNOWFLAKE_AUTOMATION_USER=DEMO_AUTOMATION`, `DEMO_SNOWFLAKE_PRIVATE_KEY_FILE`.
+- [ ] `python tools/make_connection.py` writes the profile `demo` (user `DEMO_AUTOMATION`, role `DEMO_AGENT_ROLE`). Use it only through `cli.py`.
+- [ ] `setup/03_source_system.sql` as `DEMO_ETL_ROLE` in Snowsight (the simulated order system). Check as `DEMO_ETL_ROLE`: one stage, one file format, one procedure, one suspended task.
 - [ ] Test the automation login: `python automation/cli.py run init --key DEMO-0 --title "connection test"`, then `python automation/cli.py sql --key DEMO-0 --sql "SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE()"` shows `DEMO_AGENT_ROLE`. (`.automation/` is git-ignored; delete `.automation/runs/DEMO-0` afterwards.)
 
 ## 2. GitHub (about 10 minutes)
@@ -47,10 +48,10 @@ Everything is new: a new Snowflake trial account, a new Jira site, a new GitHub 
 - [ ] DEMO-1 (pipeline) end to end, watching every step. Merge the PR, deploy the files as `DEMO_ETL_ROLE`, run the backfill and the regression file.
 - [ ] DEMO-2 (agent) end to end. Merge, deploy as `DEMO_ADMIN`, ask the three questions as `DEMO_ANALYST_ROLE`.
 - [ ] Run `demo_scripts/trigger_incident.sql`, then DEMO-3 (bug) end to end: read-only analysis, then the fix.
-- [ ] DEMO-5 (no acceptance criteria): expect a stop at the readiness gate.
 - [ ] If a live build fails: the fallback is `reference/` (the finished files). Rehearse using it once.
 - [ ] Record a video of the full flow. Save screenshots.
-- [ ] Teardown (`setup/99_teardown.sql`) and rebuild the environment once (`00` to `03`) to prove the scripts work from nothing.
+- [ ] Reset between rehearsals: `demo_scripts/reset_pipeline.sql` as `DEMO_ETL_ROLE`, then `demo_scripts/reset_ai.sql` as `DEMO_ADMIN` (keeps the environment, removes what the stories build, puts the source back to normal). Move the Jira story back to Open.
+- [ ] Teardown (`setup/99_teardown.sql`) and rebuild the environment once (`00` to `04`) to prove the scripts work from nothing.
 
 ## 6. After the event
 

@@ -1,0 +1,42 @@
+-- Reset the pipeline to "nothing built yet". Run as DEMO_ETL_ROLE.
+-- Use it before a rehearsal or before the live demo so Jira story DEMO-1 starts from an empty pipeline.
+-- It keeps everything the environment setup created (roles, warehouses, schemas, grants, the simulated order system).
+-- It removes everything the stories build: the task graph, procedures, tables, stream, file format, landed files.
+-- The Cortex Agent and semantic views belong to DEMO_ADMIN: use demo_scripts/reset_ai.sql for those.
+-- Safe to run twice.
+
+USE ROLE DEMO_ETL_ROLE;
+USE WAREHOUSE DEMO_ETL_WH;
+USE DATABASE RETAIL_DEMO_DB;
+
+-- Stop and drop the task graph (root first, so nothing starts).
+ALTER TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_INGEST SUSPEND;
+DROP TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_DQ_CHECK;
+DROP TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_DAILY_SALES;
+DROP TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_CLEAN_MERGE;
+DROP TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_INGEST;
+
+-- Procedures.
+DROP PROCEDURE IF EXISTS RETAIL_DEMO_DB.OPS.SP_DQ_CHECK(VARCHAR);
+DROP PROCEDURE IF EXISTS RETAIL_DEMO_DB.OPS.SP_DAILY_SALES(VARCHAR);
+DROP PROCEDURE IF EXISTS RETAIL_DEMO_DB.OPS.SP_CLEAN_MERGE(VARCHAR);
+DROP PROCEDURE IF EXISTS RETAIL_DEMO_DB.OPS.SP_INGEST(VARCHAR);
+DROP PROCEDURE IF EXISTS RETAIL_DEMO_DB.OPS.SP_LOG(VARCHAR, VARCHAR, VARCHAR, NUMBER, VARCHAR);
+
+-- Stream, tables, file format.
+DROP STREAM IF EXISTS RETAIL_DEMO_DB.RAW.ORDERS_RAW_STREAM;
+DROP TABLE IF EXISTS RETAIL_DEMO_DB.RAW.ORDERS_RAW;
+DROP TABLE IF EXISTS RETAIL_DEMO_DB.STAGING.ORDERS_CLEAN;
+DROP TABLE IF EXISTS RETAIL_DEMO_DB.STAGING.ORDERS_REJECTED;
+DROP TABLE IF EXISTS RETAIL_DEMO_DB.CURATED.DAILY_SALES;
+DROP TABLE IF EXISTS RETAIL_DEMO_DB.OPS.RUN_LOG;
+DROP TABLE IF EXISTS RETAIL_DEMO_DB.OPS.DQ_RESULTS;
+DROP FILE FORMAT IF EXISTS RETAIL_DEMO_DB.RAW.FF_ORDERS_LOAD;
+
+-- Files the simulated source system dropped, and make the source behave normally again.
+REMOVE @RETAIL_DEMO_DB.RAW.ORDERS_STAGE/inbound/;
+UPDATE RETAIL_DEMO_DB.RAW.SOURCE_SIMULATOR_CONFIG SET SETTING_VALUE = 'FALSE', UPDATED_AT = SYSDATE() WHERE SETTING_NAME = 'EU_POS_SENDS_CENTS';
+
+-- Check: only the simulated order system should be left (the table SOURCE_SIMULATOR_CONFIG and its procedure and task).
+SHOW TABLES IN DATABASE RETAIL_DEMO_DB;
+SELECT "schema_name" AS schema_name, "name" AS table_name FROM TABLE(RESULT_SCAN(LAST_QUERY_ID())) WHERE "schema_name" <> 'INFORMATION_SCHEMA' ORDER BY 1, 2;

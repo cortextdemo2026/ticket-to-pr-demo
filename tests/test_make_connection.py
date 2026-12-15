@@ -13,9 +13,9 @@ class RenderTests(unittest.TestCase):
     def test_password_profile(self):
         text = make_connection.render({**BASE, "DEMO_SNOWFLAKE_PASSWORD": 'pa"ss\\word'})
         self.assertIn("[demo]", text)
-        self.assertIn("[demo-admin]", text)
+        self.assertNotIn("demo-admin", text)
         self.assertIn('role = "DEMO_AGENT_ROLE"', text)
-        self.assertIn('role = "DEMO_ADMIN"', text)
+        self.assertNotIn('DEMO_ADMIN', text)
         self.assertIn('password = "pa\\"ss\\\\word"', text)
         self.assertNotIn("SNOWFLAKE_JWT", text)
 
@@ -34,18 +34,17 @@ class RenderTests(unittest.TestCase):
 
     def test_the_agent_profile_never_uses_the_admin_role(self):
         text = make_connection.render({**BASE, "DEMO_SNOWFLAKE_PASSWORD": "x"})
-        demo_block = text.split("[demo-admin]")[0]
-        self.assertNotIn("DEMO_ADMIN", demo_block)
+        self.assertNotIn("DEMO_ADMIN", text)
+        self.assertNotIn("DEMO_ETL_ROLE", text)
 
     def test_the_automation_profile_uses_its_own_user_when_configured(self):
         text = make_connection.render({**BASE, "DEMO_SNOWFLAKE_PASSWORD": "x", "DEMO_SNOWFLAKE_AUTOMATION_USER": "DEMO_AUTOMATION"})
-        demo_block, admin_block = text.split("[demo-admin]")
-        self.assertIn('user = "DEMO_AUTOMATION"', demo_block)
-        self.assertIn('user = "presenter"', admin_block)
+        self.assertIn('user = "DEMO_AUTOMATION"', text)
+        self.assertNotIn("presenter", text)
 
     def test_without_an_automation_user_both_profiles_use_the_main_user(self):
         text = make_connection.render({**BASE, "DEMO_SNOWFLAKE_PASSWORD": "x"})
-        self.assertEqual(text.count('user = "presenter"'), 2)
+        self.assertEqual(text.count('user = "presenter"'), 1)
 
 
 if __name__ == "__main__":
