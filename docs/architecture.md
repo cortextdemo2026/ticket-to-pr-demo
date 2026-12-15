@@ -7,7 +7,7 @@ Files: `architecture.png` (for slides), `architecture.svg` (scalable). The Merma
 ```mermaid
 
 Snowflake Cortex CodeDesktopskill: ticket-to-prflowchart LR
-    DEV(["Presenter<br/>asks in chat"])
+    DEV(["User<br/>asks in chat"])
 
     subgraph LOCAL["Laptop: C:\demo\ticket-to-pr-demo"]
         COCO["Snowflake Cortex Code Desktop<br/>skill: ticket-to-pr<br/>hook: guard_coco.py"]

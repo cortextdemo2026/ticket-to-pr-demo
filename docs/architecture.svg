@@ -9,7 +9,7 @@
 <text x="30" y="48" font-size="26" font-weight="bold" fill="#1b1f23" text-anchor="start">Ticket to draft PR: Snowflake Cortex Code Desktop to Jira to GitHub</text>
 <text x="30" y="76" font-size="15" font-weight="normal" fill="#57606a" text-anchor="start">The agent proposes. Snowflake grants, scripts and a human reviewer decide.</text>
 <rect x="30" y="360" width="160" height="80" rx="14" fill="#f6f8fa" stroke="#1b1f23" stroke-width="2.2"/>
-<text x="110.0" y="394.0" font-size="19" font-weight="bold" fill="#1b1f23" text-anchor="middle">Presenter</text>
+<text x="110.0" y="394.0" font-size="19" font-weight="bold" fill="#1b1f23" text-anchor="middle">User</text>
 <text x="110.0" y="418.0" font-size="14" font-weight="normal" fill="#444c56" text-anchor="middle">asks in chat</text>
 <rect x="280" y="290" width="280" height="220" rx="14" fill="#e0f4fb" stroke="#0b7bb5" stroke-width="2.2"/>
 <text x="420.0" y="350.0" font-size="19" font-weight="bold" fill="#0b4f73" text-anchor="middle">Snowflake Cortex Code</text>
