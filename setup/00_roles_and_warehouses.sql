@@ -2,7 +2,8 @@
 -- Everything in this demo is created fresh by these scripts and removed by 99_teardown.sql.
 
 USE ROLE ACCOUNTADMIN;
-SET demo_user = CURRENT_USER();
+-- Quoted on purpose: a user created with a lower case name is only found when its name is in double quotes.
+SET demo_user = '"' || CURRENT_USER() || '"';
 
 -- Four roles with four different jobs.
 CREATE ROLE IF NOT EXISTS DEMO_ADMIN        COMMENT = 'Owns the demo database and warehouses. Setup only.';

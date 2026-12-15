@@ -63,6 +63,7 @@ def main() -> int:
     print(f"DEMO_SNOWFLAKE_PRIVATE_KEY_FILE={path}")
     user = _env_user() or "<YOUR_USER>"
     print(f"\nRun this once in Snowsight as ACCOUNTADMIN{'' if _env_user() else ' (replace <YOUR_USER> with your login name)'}:\n")
+    print("(If Snowflake says the user does not exist, the name is case sensitive: put it in double quotes.)")
     print(f"ALTER USER {user} SET RSA_PUBLIC_KEY='{public_key_body(private_key)}';")
     return 0
 
