@@ -1,7 +1,12 @@
 # Architecture: Snowflake CoCo Desktop to Jira to Git PR
 
+![Architecture](architecture.png)
+
+Files: `architecture.png` (for slides), `architecture.svg` (scalable). The Mermaid version below is the same flow for viewers that render Mermaid (GitHub does).
+
 ```mermaid
-flowchart LR
+
+Snowflake Cortex CodeDesktopskill: ticket-to-prflowchart LR
     DEV(["Presenter<br/>asks in chat"])
 
     subgraph LOCAL["Laptop: C:\demo\ticket-to-pr-demo"]

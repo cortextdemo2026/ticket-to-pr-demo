@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="900" viewBox="0 0 1960 900" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="arrow-1b1f23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b1f23"/></marker>
+<marker id="arrow-0b7bb5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0b7bb5"/></marker>
+<marker id="arrow-c2410c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c2410c"/></marker>
+<marker id="arrow-15803d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#15803d"/></marker>
+</defs>
+<rect width="1960" height="900" fill="#ffffff"/>
+<text x="30" y="48" font-size="26" font-weight="bold" fill="#1b1f23" text-anchor="start">Ticket to draft PR: Snowflake Cortex Code Desktop to Jira to GitHub</text>
+<text x="30" y="76" font-size="15" font-weight="normal" fill="#57606a" text-anchor="start">The agent proposes. Snowflake grants, scripts and a human reviewer decide.</text>
+<rect x="30" y="360" width="160" height="80" rx="14" fill="#f6f8fa" stroke="#1b1f23" stroke-width="2.2"/>
+<text x="110.0" y="394.0" font-size="19" font-weight="bold" fill="#1b1f23" text-anchor="middle">Presenter</text>
+<text x="110.0" y="418.0" font-size="14" font-weight="normal" fill="#444c56" text-anchor="middle">asks in chat</text>
+<rect x="280" y="290" width="280" height="220" rx="14" fill="#e0f4fb" stroke="#0b7bb5" stroke-width="2.2"/>
+<text x="420.0" y="350.0" font-size="19" font-weight="bold" fill="#0b4f73" text-anchor="middle">Snowflake Cortex Code</text>
+<text x="420.0" y="374.0" font-size="14" font-weight="normal" fill="#0b4f73" text-anchor="middle">Desktop (free account login)</text>
+<text x="420.0" y="393.0" font-size="14" font-weight="normal" fill="#0b4f73" text-anchor="middle"></text>
+<text x="420.0" y="412.0" font-size="14" font-weight="normal" fill="#0b4f73" text-anchor="middle">skill: ticket-to-pr</text>
+<text x="420.0" y="431.0" font-size="14" font-weight="normal" fill="#0b4f73" text-anchor="middle">hook: guard_coco.py</text>
+<text x="420.0" y="450.0" font-size="14" font-weight="normal" fill="#0b4f73" text-anchor="middle">profile: demo (agent role)</text>
+<rect x="720" y="290" width="280" height="220" rx="14" fill="#fff7e6" stroke="#c2410c" stroke-width="2.2"/>
+<text x="860.0" y="350.0" font-size="19" font-weight="bold" fill="#7c2d12" text-anchor="middle">automation/cli.py</text>
+<text x="860.0" y="374.0" font-size="14" font-weight="normal" fill="#7c2d12" text-anchor="middle">the only route that changes</text>
+<text x="860.0" y="393.0" font-size="14" font-weight="normal" fill="#7c2d12" text-anchor="middle">anything</text>
+<text x="860.0" y="412.0" font-size="14" font-weight="normal" fill="#7c2d12" text-anchor="middle"></text>
+<text x="860.0" y="431.0" font-size="14" font-weight="normal" fill="#7c2d12" text-anchor="middle">S1-S9 gates, statement guard,</text>
+<text x="860.0" y="450.0" font-size="14" font-weight="normal" fill="#7c2d12" text-anchor="middle">scope guard, statement log</text>
+<rect x="1280" y="30" width="300" height="150" rx="14" fill="#e8f0fe" stroke="#0052cc" stroke-width="2.2"/>
+<text x="1430.0" y="77.0" font-size="19" font-weight="bold" fill="#0b3a8c" text-anchor="middle">Jira Cloud (project DEMO)</text>
+<text x="1430.0" y="101.0" font-size="14" font-weight="normal" fill="#0b3a8c" text-anchor="middle">stories, acceptance criteria,</text>
+<text x="1430.0" y="120.0" font-size="14" font-weight="normal" fill="#0b3a8c" text-anchor="middle">progress comment, labels</text>
+<text x="1430.0" y="139.0" font-size="14" font-weight="normal" fill="#0b3a8c" text-anchor="middle">status is never changed</text>
+<rect x="1280" y="225" width="300" height="340" rx="14" fill="#f2fafd" stroke="#0b7bb5" stroke-width="2.2"/>
+<text x="1430" y="252" font-size="15" font-weight="bold" fill="#0b4f73" text-anchor="middle">Snowflake free trial: RETAIL_DEMO_DB</text>
+<rect x="1295" y="268" width="270" height="88" rx="14" fill="#ffffff" stroke="#0b7bb5" stroke-width="2.2"/>
+<text x="1430.0" y="295.0" font-size="17" font-weight="bold" fill="#1b1f23" text-anchor="middle">Pipeline (task graph)</text>
+<text x="1430.0" y="319.0" font-size="14" font-weight="normal" fill="#444c56" text-anchor="middle">RAW, STAGING, CURATED, OPS</text>
+<text x="1430.0" y="338.0" font-size="14" font-weight="normal" fill="#444c56" text-anchor="middle">agent role: read only</text>
+<rect x="1295" y="368" width="270" height="72" rx="14" fill="#ecfdf3" stroke="#15803d" stroke-width="2.2"/>
+<text x="1430.0" y="398.0" font-size="17" font-weight="bold" fill="#14532d" text-anchor="middle">SANDBOX</text>
+<text x="1430.0" y="422.0" font-size="14" font-weight="normal" fill="#14532d" text-anchor="middle">*_VALIDATION_&lt;KEY&gt; copies only</text>
+<rect x="1295" y="452" width="270" height="98" rx="14" fill="#ffffff" stroke="#0b7bb5" stroke-width="2.2"/>
+<text x="1430.0" y="484.0" font-size="16" font-weight="bold" fill="#1b1f23" text-anchor="middle">Cortex Agent + semantic views</text>
+<text x="1430.0" y="508.0" font-size="14" font-weight="normal" fill="#444c56" text-anchor="middle">AI schema, answers business</text>
+<text x="1430.0" y="527.0" font-size="14" font-weight="normal" fill="#444c56" text-anchor="middle">questions from the pipeline data</text>
+<rect x="1280" y="640" width="300" height="150" rx="14" fill="#f6f8fa" stroke="#24292f" stroke-width="2.2"/>
+<text x="1430.0" y="687.0" font-size="19" font-weight="bold" fill="#24292f" text-anchor="middle">GitHub repository</text>
+<text x="1430.0" y="711.0" font-size="14" font-weight="normal" fill="#24292f" text-anchor="middle">branch demo/&lt;KEY&gt;-&lt;slug&gt;</text>
+<text x="1430.0" y="730.0" font-size="14" font-weight="normal" fill="#24292f" text-anchor="middle">draft PR + ticket documents</text>
+<text x="1430.0" y="749.0" font-size="14" font-weight="normal" fill="#24292f" text-anchor="middle">main is protected</text>
+<rect x="1700" y="660" width="230" height="110" rx="14" fill="#fff1f2" stroke="#be123c" stroke-width="2.2"/>
+<text x="1815.0" y="698.0" font-size="19" font-weight="bold" fill="#881337" text-anchor="middle">Human reviewer</text>
+<text x="1815.0" y="722.0" font-size="14" font-weight="normal" fill="#881337" text-anchor="middle">approves and merges</text>
+<text x="1815.0" y="741.0" font-size="14" font-weight="normal" fill="#881337" text-anchor="middle">an admin deploys</text>
+<path d="M 190 400 L 280 400" fill="none" stroke="#1b1f23" stroke-width="2.5" marker-end="url(#arrow-1b1f23)"/>
+<text x="235" y="385" font-size="15" font-weight="bold" fill="#1b1f23" text-anchor="middle">1</text>
+<path d="M 560 400 L 720 400" fill="none" stroke="#c2410c" stroke-width="5" marker-end="url(#arrow-c2410c)"/>
+<text x="640" y="378" font-size="14" font-weight="bold" fill="#c2410c" text-anchor="middle">3 every command</text>
+<path d="M 420 290 L 420 140 L 1280 140" fill="none" stroke="#0b7bb5" stroke-width="2.5" stroke-dasharray="9 7" marker-end="url(#arrow-0b7bb5)"/>
+<text x="440" y="130" font-size="14" font-weight="normal" fill="#0b7bb5" text-anchor="start">2 read the ticket (MCP demo-jira, read only)</text>
+<path d="M 860 290 L 860 90 L 1280 90" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow-c2410c)"/>
+<text x="880" y="80" font-size="14" font-weight="normal" fill="#c2410c" text-anchor="start">4 claim, progress comment, labels</text>
+<path d="M 1000 404 L 1295 404" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow-c2410c)"/>
+<text x="1147" y="366" font-size="14" font-weight="normal" fill="#c2410c" text-anchor="middle">5 guarded SQL</text>
+<text x="1147" y="384" font-size="14" font-weight="normal" fill="#c2410c" text-anchor="middle">as DEMO_AGENT_ROLE</text>
+<text x="1147" y="428" font-size="13" font-weight="bold" fill="#15803d" text-anchor="middle">writes only SANDBOX</text>
+<path d="M 1430 356 L 1430 368" fill="none" stroke="#15803d" stroke-width="2" marker-end="url(#arrow-15803d)"/>
+<path d="M 860 510 L 860 700 L 1280 700" fill="none" stroke="#c2410c" stroke-width="2.5" marker-end="url(#arrow-c2410c)"/>
+<text x="880" y="690" font-size="14" font-weight="normal" fill="#c2410c" text-anchor="start">6 push branch, open DRAFT PR + docs</text>
+<path d="M 420 510 L 420 760 L 1280 760" fill="none" stroke="#0b7bb5" stroke-width="2.5" stroke-dasharray="9 7" marker-end="url(#arrow-0b7bb5)"/>
+<text x="890" y="782" font-size="14" font-weight="normal" fill="#0b7bb5" text-anchor="start">read PRs and files (MCP demo-github, read only)</text>
+<path d="M 1580 715 L 1700 715" fill="none" stroke="#1b1f23" stroke-width="2.5" marker-end="url(#arrow-1b1f23)"/>
+<text x="1640" y="703" font-size="14" font-weight="bold" fill="#1b1f23" text-anchor="middle">7 PR</text>
+<path d="M 1815 660 L 1815 312 L 1565 312" fill="none" stroke="#be123c" stroke-width="2.5" marker-end="url(#arrow-be123c)"/>
+<text x="1640" y="300" font-size="14" font-weight="normal" fill="#be123c" text-anchor="start">8 merge, then admin deploys</text>
+<line x1="30" y1="838" x2="90" y2="838" stroke="#c2410c" stroke-width="2.5"/>
+<text x="100" y="843" font-size="14" font-weight="normal" fill="#1b1f23" text-anchor="start">state-changing, always through cli.py</text>
+<line x1="420" y1="838" x2="480" y2="838" stroke="#0b7bb5" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="490" y="843" font-size="14" font-weight="normal" fill="#1b1f23" text-anchor="start">read only (MCP servers)</text>
+<line x1="720" y1="838" x2="780" y2="838" stroke="#c2410c" stroke-width="5"/>
+<text x="790" y="843" font-size="14" font-weight="normal" fill="#1b1f23" text-anchor="start">every agent command</text>
+<text x="30" y="880" font-size="14" font-weight="normal" fill="#57606a" text-anchor="start">Safety layers: Snowflake grants (agent role cannot write outside SANDBOX)  |  GitHub branch protection  |  guarded runner  |  CoCo hook  |  human approval</text>
+</svg>

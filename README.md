@@ -37,7 +37,9 @@ python tools/scrub_check.py
 
 ## How a ticket becomes a PR
 
-Diagram: `docs/architecture.md` (Snowflake CoCo Desktop, Jira, GitHub PR, Snowflake).
+![Architecture](docs/architecture.png)
+
+More detail: `docs/architecture.md`.
 
 ```text
 Jira story (In Progress, label agent-eligible)
