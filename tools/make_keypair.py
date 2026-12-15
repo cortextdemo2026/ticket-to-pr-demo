@@ -26,6 +26,15 @@ def key_path() -> Path:
     return Path(home).parent / "keys" / "demo_rsa_key.p8"
 
 
+def _env_user() -> str:
+    """DEMO_SNOWFLAKE_USER from the environment or .env, or an empty string."""
+    from make_connection import read_env
+
+    root = Path(__file__).resolve().parents[1]
+    value = os.environ.get("DEMO_SNOWFLAKE_USER") or read_env(root / ".env").get("DEMO_SNOWFLAKE_USER", "")
+    return value if value and not value.startswith("<") else ""
+
+
 def public_key_body(private_key) -> str:
     der = private_key.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
     import base64
@@ -52,8 +61,9 @@ def main() -> int:
     print(f"private key written to {path}")
     print("Add this line to .env:")
     print(f"DEMO_SNOWFLAKE_PRIVATE_KEY_FILE={path}")
-    print("\nRun this once in Snowsight as ACCOUNTADMIN (replace <YOUR_USER> with your login name):\n")
-    print(f"ALTER USER <YOUR_USER> SET RSA_PUBLIC_KEY='{public_key_body(private_key)}';")
+    user = _env_user() or "<YOUR_USER>"
+    print(f"\nRun this once in Snowsight as ACCOUNTADMIN{'' if _env_user() else ' (replace <YOUR_USER> with your login name)'}:\n")
+    print(f"ALTER USER {user} SET RSA_PUBLIC_KEY='{public_key_body(private_key)}';")
     return 0
 
 
