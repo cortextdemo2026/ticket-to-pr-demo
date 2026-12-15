@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py -3 .cortex/hooks/guard_coco.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python3 .cortex/hooks/guard_coco.py",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "python .cortex/hooks/guard_coco.py",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

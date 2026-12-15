@@ -1,0 +1,72 @@
+{
+  "_comment": "Single source of settings for the ticket-to-PR automation. Scripts in automation/lib read this file. Secrets never go here: they come from the environment (see .env.example).",
+  "jira": {
+    "_comment_url": "The site URL, account email and API token come from DEMO_JIRA_URL, DEMO_JIRA_EMAIL and DEMO_JIRA_API_TOKEN.",
+    "project_keys": [
+      "DEMO"
+    ],
+    "ready_status": "In Progress",
+    "eligible_label": "agent-eligible",
+    "in_progress_label": "agent-in-progress",
+    "pr_opened_label": "agent-pr-opened",
+    "claim_expiry_hours": 4,
+    "forbidden_target_statuses": [
+      "Done",
+      "Closed",
+      "Resolved"
+    ],
+    "base_url": ""
+  },
+  "git": {
+    "_comment_repo": "Empty means: use DEMO_GITHUB_REPO from the environment (owner/name).",
+    "remote_repo": "",
+    "base_branch": "main",
+    "branch_prefix": "demo",
+    "branch_slug_max_length": 40,
+    "protected_branches": [
+      "main"
+    ],
+    "pr_must_be_draft": true
+  },
+  "snowflake": {
+    "role": "DEMO_AGENT_ROLE",
+    "warehouse": "DEMO_AGENT_WH",
+    "database": "RETAIL_DEMO_DB",
+    "protected_schemas": [
+      "RAW",
+      "STAGING",
+      "CURATED",
+      "OPS",
+      "AI"
+    ],
+    "write_schemas": [
+      "SANDBOX"
+    ],
+    "statement_timeout_seconds": 300,
+    "connection_name": "demo",
+    "max_result_rows": 1000,
+    "preview_rows": 5,
+    "protected_read_max_bytes": 500000000
+  },
+  "run": {
+    "max_parallel_tickets": 1,
+    "max_review_rounds": 2,
+    "max_validation_retries": 2,
+    "max_files_per_ticket": 8,
+    "allow_test_override_pr": false
+  },
+  "docs": {
+    "ticket_docs_root": "docs/tickets",
+    "required": [
+      "VALIDATION.md",
+      "KNOWLEDGE.md"
+    ],
+    "required_for_bug_tickets": [
+      "ROOT_CAUSE.md"
+    ],
+    "added_by_reviewer": [
+      "CODE_REVIEW.md"
+    ],
+    "max_table_rows_in_docs": 30
+  }
+}

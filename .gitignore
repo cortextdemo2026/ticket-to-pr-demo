@@ -1,0 +1,9 @@
+# credentials and local state: never committed
+.env
+.scrub-terms.local
+.automation/
+.venv/
+__pycache__/
+*.pyc
+home/
+*.log
