@@ -32,7 +32,7 @@ from lib.config import load_config  # noqa: E402
 from lib.jira_client import Jira, JiraError, build_default_jql, connect  # noqa: E402
 from lib.repo_checks import Finding, check_file, check_ticket_docs  # noqa: E402
 from lib.scope_guard import check_scope  # noqa: E402
-from lib.statement_guard import blocking, check_sql  # noqa: E402
+from lib.statement_guard import blocking, check_read_only, check_sql  # noqa: E402
 from lib.ticket_match import branch_name, handled_reasons, possible_duplicates  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -316,15 +316,19 @@ def cmd_run(args, cfg) -> int:
     try:
         action = args.run_command
         if action == "init":
-            state = run_state.init(REPO_ROOT, args.key, args.title, test_override=args.test_override, force=args.force)
-            _print({"run_id": state["run_id"], "key": state["key"], "test_override": state["test_override"]})
+            state = run_state.init(REPO_ROOT, args.key, args.title, test_override=args.test_override, force=args.force, read_only=args.read_only)
+            _print({"run_id": state["run_id"], "key": state["key"], "test_override": state["test_override"], "read_only": state["read_only"]})
         elif action == "status":
             state = run_state.load(REPO_ROOT, args.key)
             _print({
                 "run_id": state["run_id"], "overall": run_state.overall_state(state), "branch": state["branch"],
+                "mode": "read-only" if state.get("read_only") else "sandbox-write", "mode_history": state.get("mode_history", []),
                 "classification": state["classification"], "validation_tier": state["validation_tier"], "pr_url": state["pr_url"], "scope": state.get("scope", []),
                 "steps": {s: f"{i['status']}: {i['summary']}" for s, i in state["steps"].items()},
             })
+        elif action == "mode":
+            state = run_state.set_mode(REPO_ROOT, args.key, args.mode, args.reason)
+            _print({"key": args.key, "mode": args.mode, "history": state["mode_history"]})
         elif action == "scope":
             state = run_state.add_scope(REPO_ROOT, args.key, args.object, replace=args.replace)
             _print({"key": args.key, "scope": state["scope"]})
@@ -371,12 +375,15 @@ def cmd_sql(args, cfg) -> int:
     config = sf_runner.RunnerConfig.from_config(cfg)
     if args.dry_run:
         violations = check_sql(sql, allowed_role=config.role) + check_scope(sql, args.key, state.get("scope", []))
+        if state.get("read_only"):
+            violations += check_read_only(sql)
         statements = sf_runner.split_for_execution(sql)
         _print({"dry_run": True, "statements": len(statements), "blocked": bool(blocking(violations)),
                 "violations": [str(v) for v in violations]})
         return 1 if blocking(violations) else 0
     try:
-        outcome = sf_runner.run_sql(sql, key=args.key, repo_root=REPO_ROOT, config=config, run_id=state["run_id"], scope=state.get("scope", []))
+        outcome = sf_runner.run_sql(sql, key=args.key, repo_root=REPO_ROOT, config=config, run_id=state["run_id"], scope=state.get("scope", []),
+                                    read_only=bool(state.get("read_only")))
     except sf_runner.RunnerError as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
@@ -499,7 +506,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("run", help="per-ticket run state and gates")
     rs = p.add_subparsers(dest="run_command", required=True)
     q = rs.add_parser("init"); q.add_argument("--key", required=True); q.add_argument("--title", required=True); q.add_argument("--test-override", action="store_true"); q.add_argument("--force", action="store_true")
+    q.add_argument("--read-only", action="store_true", help="root-cause analysis: queries and metadata only; nothing may change, not even a sandbox copy")
     q = rs.add_parser("status"); q.add_argument("--key", required=True)
+    q = rs.add_parser("mode", help="switch between read-only (analysis) and sandbox-write (build and validate the fix); recorded with the reason")
+    q.add_argument("--key", required=True); q.add_argument("--mode", required=True, choices=["read-only", "sandbox-write"]); q.add_argument("--reason", required=True)
     q = rs.add_parser("scope", help="record the pipeline tables the changed code names (the only protected objects this run may read)")
     q.add_argument("--key", required=True); q.add_argument("--object", action="append", required=True, help="RETAIL_DEMO_DB.STAGING.TABLE; repeatable"); q.add_argument("--replace", action="store_true")
     q = rs.add_parser("gate"); q.add_argument("--key", required=True); q.add_argument("--step", required=True, choices=run_state.STEPS)

@@ -25,7 +25,8 @@ Use no other Snowflake route (no Snowflake MCP, no `snowsql`, no SQL tool built 
 |---|---|
 | Who am I, candidate tickets | `jira whoami`, `jira search` (`--no-label` also shows tickets without the opt-in label) |
 | S1 read ticket and git evidence | `intake --key K` |
-| Start / inspect a run | `run init --key K --title "..."`, `run status --key K` |
+| Start / inspect a run | `run init --key K --title "..." [--read-only]`, `run status --key K` |
+| Switch between read-only analysis and sandbox writes | `run mode --key K --mode sandbox-write --reason "..."` (and back with `--mode read-only`) |
 | May this step start? | `run gate --key K --step S4` (exit 1 = no; read `problems`) |
 | Record a step | `run step --key K --step S4 --status done --summary "..." [--artifact name=value]` |
 | Declare the pipeline tables the code reads | `run scope --key K --object RETAIL_DEMO_DB.STAGING.ORDERS_CLEAN [--object ...] [--replace]` |
@@ -71,6 +72,17 @@ Read the description and acceptance criteria in full. **Stop** (`run step --step
 - the change touches more than `run.max_files_per_ticket` behaviour files (SQL, Python, config; documents do not count)
 
 Classify with `--artifact classification=bug` (or `etl`, `repair`, `view`). A bug also needs `ROOT_CAUSE.md`.
+
+## Bug tickets: analyse first, read only; then fix
+
+A bug or defect ticket has two phases, and the first one changes nothing.
+
+1. **Root-cause analysis is read only.** Start the run with `run init --key K --title "..." --read-only`. In this mode `cli.py sql` accepts only `SELECT`, `WITH`, `SHOW`, `DESC`, `EXPLAIN`, `LIST` and `USE`/`SET`. Nothing else is sent: no `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `CALL`, `COPY`, `GRANT`, and no `CREATE` (not even a temporary table or a sandbox copy). Every statement is still logged. Declare the tables you will query with `run scope` first.
+2. Write `<KEY>_ROOT_CAUSE.md` from that evidence (Problem Details, ROOT_CAUSE Details, Debugging Details, Conclusion). Counts and aggregates only.
+3. **Only then** switch: `run mode --key K --mode sandbox-write --reason "cause documented in ROOT_CAUSE.md"`. The switch needs S2 done and a reason, and is recorded in the run state with its time (`run status` shows the history). From here S4 and S5 work as for any ticket: sandbox copies only, never the pipeline layers.
+4. A data repair is never run by the automation: the script goes in `Update_Scripts/` for a person to run after the merge.
+
+If the ticket is analysis only (no fix wanted), stay read only to the end and deliver `<KEY>_ROOT_CAUSE.md` and `<KEY>_KNOWLEDGE.md` in a draft PR.
 
 ## S3 Impact analysis
 

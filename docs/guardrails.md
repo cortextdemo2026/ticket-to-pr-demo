@@ -11,6 +11,8 @@ An AI agent can be wrong or be talked into things. Safety here does not depend o
 
 Other fixed rules:
 
+- **Root-cause analysis is read only.** A run started with `--read-only` accepts only queries and metadata statements through the guarded runner (no data change, no `ALTER`, no `CREATE`, no `CALL`). Switching to sandbox writes is recorded with a reason.
+
 - Jira: the client has no status-change call at all (a test asserts it). Comments refuse tokens and more than 30 table rows.
 - Pull requests: the command line is fixed in `pr_helper.py`: always `--draft`, always base `main`, never a force push, never a protected branch.
 - No secrets in files: `.env`, the connection profile and the MCP config live outside git; the secret scan runs on every commit check.

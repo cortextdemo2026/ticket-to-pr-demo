@@ -4,6 +4,10 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -17,8 +21,10 @@ def allowed(tool, tool_input=None):
     return evaluate_coco_tool(tool, tool_input or {}).allowed
 
 
-def bash(command):
-    return evaluate_coco_tool("bash", {"command": command})
+def bash(command, branch="demo/DEMO-1-fix"):
+    """The hook asks git for the current branch; pin it so the result does not depend on this checkout."""
+    with mock.patch("lib.hook_rules.subprocess.run", return_value=SimpleNamespace(stdout=branch + "\n")):
+        return evaluate_coco_tool("bash", {"command": command})
 
 
 class SqlToolTests(unittest.TestCase):

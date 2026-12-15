@@ -74,7 +74,8 @@ def save(repo_root: Path, state: dict) -> None:
     path.write_text(json.dumps(state, indent=2), encoding="utf-8")
 
 
-def init(repo_root: Path, key: str, title: str, *, test_override: bool = False, run_id: str | None = None, force: bool = False) -> dict:
+def init(repo_root: Path, key: str, title: str, *, test_override: bool = False, run_id: str | None = None, force: bool = False,
+         read_only: bool = False) -> dict:
     if state_path(repo_root, key).is_file() and not force:
         raise RunError(f"a run for {key} already exists; use --force to start over")
     state = {
@@ -83,6 +84,8 @@ def init(repo_root: Path, key: str, title: str, *, test_override: bool = False, 
         "title": title,
         "started": now_iso(),
         "test_override": test_override,
+        "read_only": read_only,  # root-cause analysis: queries and metadata only, nothing may change
+        "mode_history": [],
         "classification": None,
         "branch": None,
         "validation_tier": None,
@@ -91,6 +94,25 @@ def init(repo_root: Path, key: str, title: str, *, test_override: bool = False, 
         "scope": [],  # pipeline tables the changed code names; the only protected objects this run may read
         "steps": {s: {"status": "pending", "summary": "", "at": None, "artifacts": {}} for s in STEPS},
     }
+    save(repo_root, state)
+    return state
+
+
+def set_mode(repo_root: Path, key: str, mode: str, reason: str) -> dict:
+    """Switch between read-only (root-cause analysis) and sandbox-write (build and validate the fix).
+    The switch is recorded with its reason, so the history shows when and why writes became possible."""
+    if mode not in ("read-only", "sandbox-write"):
+        raise RunError("mode must be read-only or sandbox-write")
+    if not (reason or "").strip():
+        raise RunError("give --reason: the switch is recorded in the run state")
+    state = load(repo_root, key)
+    target = mode == "read-only"
+    if bool(state.get("read_only")) == target:
+        raise RunError(f"the run is already {mode}")
+    if not target and state["steps"]["S2"]["status"] != "done":
+        raise RunError("S2 (readiness gate) must be done before writes are allowed")
+    state["read_only"] = target
+    state.setdefault("mode_history", []).append({"at": now_iso(), "to": mode, "reason": reason.strip()[:200]})
     save(repo_root, state)
     return state
 

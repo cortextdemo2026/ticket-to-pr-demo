@@ -21,14 +21,14 @@ Audience point: an AI agent can do real data-engineering work (build, test, debu
 | 11-16 | Use case 1: build a pipeline step with a task | Prompt: *Work Jira ticket DEMO-1 using the ticket-to-pr skill.* Show it read the ticket, claim it (Jira comment appears), stop at nothing, write the SQL, build the sandbox copies. Switch to the pre-run result: the draft PR, `DEMO-1_VALIDATION.md`, `DEMO-1_CODE_REVIEW.md`, the Jira comment with the PR link. | "New table, procedure and task, tested on copies, reviewed, and waiting for me." |
 | 16-18 | The gate | Prompt: *Work Jira ticket DEMO-2.* It stops with a question and posts the reason. | "It knows what it is not allowed to change." |
 | 18-22 | Use case 2: the Snowflake Agent | In Snowsight (Cortex Agents) or CoCo as `DEMO_ANALYST_ROLE`: ask *What was revenue by country last week?* then *Which data quality checks failed recently?* then *How long did the last pipeline run take, step by step?* Show the SQL the agent generated and the semantic view. | "Business users ask in English. The agent answers from governed semantic views." |
-| 22-28 | Use case 3: root cause analysis | Ask the agent: *Revenue for Germany jumped yesterday. Why?* It points at the failed check and POS_EU. Prompt: *Work Jira ticket DEMO-3 using the ticket-to-pr skill.* Show `DEMO-3_ROOT_CAUSE.md` (problem, root cause, debugging, conclusion), the fix in `SP_CLEAN_MERGE`, the repair script marked "not run by the automation", the PR. | "No task failed. The data was wrong. Counts of rows per source and file found it in minutes." |
+| 22-28 | Use case 3: root cause analysis | Ask the agent: *Revenue for Germany jumped yesterday. Why?* It points at the failed check and POS_EU. Prompt: *Work Jira ticket DEMO-3 using the ticket-to-pr skill. It is a bug: start the run read only, find the root cause with queries only, then switch to sandbox writes for the fix.* Show the read-only refusal (a `CREATE` is blocked during analysis), then `DEMO-3_ROOT_CAUSE.md` (problem, root cause, debugging, conclusion), the fix in `SP_CLEAN_MERGE`, the repair script marked "not run by the automation", the PR. | "No task failed. The data was wrong. Counts of rows per source and file found it in minutes." |
 | 28-30 | Close | Show the draft PR on GitHub with the checklist; click nothing. Mention branch protection. | "A person reviews and merges. That is the point." |
 
 ## Prompts (copy and paste)
 
 - `Work Jira ticket DEMO-1 using the ticket-to-pr skill. Stop at any gate that fails and tell me why.`
 - `Work Jira ticket DEMO-2 using the ticket-to-pr skill.`
-- `Work Jira ticket DEMO-3 using the ticket-to-pr skill. It is a bug, so write the root cause document.`
+- `Work Jira ticket DEMO-3 using the ticket-to-pr skill. It is a bug: start the run with --read-only, find the root cause with queries only, write the root cause document, then switch to sandbox-write for the fix.`
 - `Review the pull request for DEMO-3 using the reviewer section of the ticket-to-pr skill. Do not edit code.`
 
 ## If something breaks

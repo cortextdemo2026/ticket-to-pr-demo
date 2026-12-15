@@ -30,7 +30,7 @@ from typing import Callable
 from . import policy
 from .run_state import now_iso, statements_path
 from .scope_guard import check_scope, created_and_dropped
-from .statement_guard import PROD_RE, blocking, check_sql, sanitize
+from .statement_guard import PROD_RE, blocking, check_read_only, check_sql, sanitize
 
 READ_KINDS = {"SELECT", "WITH", "SHOW", "DESC", "DESCRIBE", "EXPLAIN", "LIST", "LS"}
 # CALL returns its result as a row (stored procedure output), so it is fetched like a read.
@@ -190,12 +190,15 @@ def run_sql(
     run_id: str = "",
     log: bool = True,
     scope: list[str] | None = None,
+    read_only: bool = False,
 ) -> dict:
     """Run a script through the guards. Returns {"ok", "results", "violations"}.
 
     scope=None runs only the statement guard (PROD is read only). A list, even an empty one,
     also applies the scope guard: key-named write targets, PROD reads limited to that list."""
     violations = check_sql(sql, allowed_role=config.role)
+    if read_only:
+        violations = violations + check_read_only(sql)
     if scope is not None:
         violations = violations + check_scope(sql, key, scope)
     block = blocking(violations)

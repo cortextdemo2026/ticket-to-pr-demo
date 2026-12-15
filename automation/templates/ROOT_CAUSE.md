@@ -19,6 +19,8 @@ The actual cause, down to the object, statement or condition that produces it, a
 
 ## Debugging Details
 
+This analysis ran in a read-only run: queries and metadata only, no data or table was changed. The statement log (`cli.py statement-log`) is the evidence.
+
 How the cause was found and confirmed: the steps taken, what was ruled out, and the evidence.
 
 - Query or check: {{EVIDENCE_QUERY}}

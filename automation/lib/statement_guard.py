@@ -308,6 +308,36 @@ def check_sql(sql: str, *, allowed_role: str = DEFAULT_ROLE, blank_strings: bool
     return violations
 
 
+READ_ONLY_START = re.compile(r"^\s*(SELECT|WITH|SHOW|DESC|DESCRIBE|EXPLAIN|LIST|LS|USE|SET|UNSET)\b", re.I)
+READ_ONLY_QUERY_START = re.compile(r"^\s*(?:SELECT|WITH)\b", re.I)
+WRITE_WORD_RE = re.compile(
+    r"\b(?:INSERT|UPDATE|DELETE|MERGE|TRUNCATE|CREATE|DROP|UNDROP|ALTER|CALL|COPY|PUT|REMOVE|GRANT|REVOKE|EXECUTE)\b", re.I
+)
+SIDE_EFFECT_FUNCTION_RE = re.compile(r"\bSYSTEM\$(?:CANCEL|ABORT|SEND|ENABLE|DISABLE|SET|UNSET|PIPE_FORCE|WAIT)\w*", re.I)
+
+
+def check_read_only(sql: str) -> list[Violation]:
+    """Extra rule for a read-only run (root-cause analysis): nothing may change, not even a
+    temporary table or a sandbox copy. Only queries and metadata statements are allowed."""
+    violations: list[Violation] = []
+    for piece, _in_body in split_statements(sanitize(sql, blank_strings=True)):
+        start = READ_ONLY_START.match(piece)
+        if not start:
+            word = (piece.split() or ["?"])[0].upper()
+            violations.append(
+                Violation("read-only-run", f"this run is read only (root-cause analysis); {word} is not allowed. "
+                          "Only SELECT, WITH, SHOW, DESC, EXPLAIN, LIST and USE/SET are. Switch with `run mode` only after the cause is documented", piece)
+            )
+            continue
+        if READ_ONLY_QUERY_START.match(piece):
+            hit = WRITE_WORD_RE.search(piece)
+            if hit:
+                violations.append(Violation("read-only-run", f"this run is read only; a query containing {hit.group(0).upper()} is not allowed", piece))
+        if SIDE_EFFECT_FUNCTION_RE.search(piece):
+            violations.append(Violation("read-only-run", "this run is read only; that system function changes state", piece))
+    return violations
+
+
 def blocking(violations: list[Violation]) -> list[Violation]:
     return [v for v in violations if v.severity == "block"]
 

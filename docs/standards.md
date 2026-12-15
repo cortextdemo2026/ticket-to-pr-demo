@@ -65,7 +65,13 @@ Before adding one, name: the existing object you checked, the cost driver (rows,
 
 Counts and aggregates only. Never paste data rows into documents, PR text or Jira comments. (check: `docs-raw-data`)
 
-## 10. Names for everything else
+## 10. Root-cause analysis changes nothing
+
+- Analysis of a defect is read only. The run is started with `--read-only`, and the guarded runner then refuses anything except queries and metadata statements: no data change, no `ALTER`, no `CREATE` (not even a temporary table or a sandbox copy), no `CALL`, no `EXECUTE TASK`, no `COPY`, no `GRANT`.
+- The switch to sandbox writes (`run mode --mode sandbox-write --reason ...`) is allowed only after the readiness gate, needs a reason, and is recorded with its time in the run state.
+- The data repair for a defect is a separate script in `Update_Scripts/`, with a dry-run query and a backup step. The automation never runs it.
+
+## 11. Names for everything else
 
 | Item | Pattern | Example |
 |---|---|---|

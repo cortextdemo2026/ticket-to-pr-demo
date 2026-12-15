@@ -49,7 +49,7 @@ The finance dashboard shows revenue for Germany (and France, Great Britain) abou
 
 **Acceptance criteria**
 
-1. `DEMO-3_ROOT_CAUSE.md` names the source system, the file and the exact change in the data, with counts.
+1. The root-cause analysis is **read only**: no data is changed and no table is altered while finding the cause (queries and metadata only; not even a sandbox copy). `DEMO-3_ROOT_CAUSE.md` names the source system, the file and the exact change in the data, with counts.
 2. The clean step converts amounts sent in cents (currency `USD_CENTS`) to dollars and stores the currency as `USD`.
 3. A currency code the pipeline does not know goes to `STAGING.ORDERS_REJECTED` with the reason `UNKNOWN_CURRENCY` and is not loaded.
 4. A one-time script `Update_Scripts/DEMO-3_repair_usd_cents.sql` fixes the rows already loaded: dry-run query first, backup table, then the update, then a check; it is **not** run by the automation.
