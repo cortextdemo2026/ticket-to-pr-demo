@@ -37,6 +37,16 @@ class RenderTests(unittest.TestCase):
         demo_block = text.split("[demo-admin]")[0]
         self.assertNotIn("DEMO_ADMIN", demo_block)
 
+    def test_the_automation_profile_uses_its_own_user_when_configured(self):
+        text = make_connection.render({**BASE, "DEMO_SNOWFLAKE_PASSWORD": "x", "DEMO_SNOWFLAKE_AUTOMATION_USER": "DEMO_AUTOMATION"})
+        demo_block, admin_block = text.split("[demo-admin]")
+        self.assertIn('user = "DEMO_AUTOMATION"', demo_block)
+        self.assertIn('user = "presenter"', admin_block)
+
+    def test_without_an_automation_user_both_profiles_use_the_main_user(self):
+        text = make_connection.render({**BASE, "DEMO_SNOWFLAKE_PASSWORD": "x"})
+        self.assertEqual(text.count('user = "presenter"'), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

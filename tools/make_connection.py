@@ -53,10 +53,14 @@ def render(env: dict[str, str]) -> str:
         raise SystemExit(f"fill these in .env first: {', '.join(missing)}")
     blocks = []
     for name, role, warehouse in PROFILES:
+        # The ticket automation logs in as its own key-only user when one is configured; the admin profile is you.
+        user = env["DEMO_SNOWFLAKE_USER"]
+        if name == "demo" and _filled(env, "DEMO_SNOWFLAKE_AUTOMATION_USER"):
+            user = env["DEMO_SNOWFLAKE_AUTOMATION_USER"]
         lines = [
             f"[{name}]",
             f"account = {toml_string(env['DEMO_SNOWFLAKE_ACCOUNT'])}",
-            f"user = {toml_string(env['DEMO_SNOWFLAKE_USER'])}",
+            f"user = {toml_string(user)}",
         ]
         if use_key:
             lines += ['authenticator = "SNOWFLAKE_JWT"', f"private_key_file = {toml_string(env['DEMO_SNOWFLAKE_PRIVATE_KEY_FILE'])}"]
