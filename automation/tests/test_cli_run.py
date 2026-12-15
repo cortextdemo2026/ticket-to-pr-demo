@@ -47,7 +47,7 @@ class IntakeReportTests(unittest.TestCase):
 
     def issue(self, **kw):
         base = {"key": KEY, "summary": "s", "status": "In Progress", "type": "Story", "assignee": "demo",
-                "labels": ["agent-eligible"], "description": "Do it", "comments": []}
+                "labels": ["agent-eligible"], "description": "Do it\n\nTechnical Details\nObjects: X", "comments": []}
         return {**base, **kw}
 
     def report(self, issue, git=None):
@@ -61,6 +61,11 @@ class IntakeReportTests(unittest.TestCase):
     def test_each_eligibility_note(self):
         notes = self.report(self.issue(status="To Do", assignee="someone", labels=[], description=" "))["eligibility_notes"]
         self.assertEqual(len(notes), 4)
+
+    def test_a_story_without_technical_details_is_not_eligible(self):
+        report = self.report(self.issue(description="Build a pipeline, please."))
+        self.assertFalse(report["eligible"])
+        self.assertTrue(any("Technical Details" in n for n in report["eligibility_notes"]), report["eligibility_notes"])
 
     def test_existing_branch_makes_it_skip(self):
         report = self.report(self.issue(), {"branches": [f"origin/demo/{KEY}-x"], "commits": [], "doc_dirs": []})
@@ -145,7 +150,7 @@ class SqlCommandTests(CliBase):
 
 
 class ScopeAndCleanupTests(CliBase):
-    TOS = "RETAIL_DEMO_DB.SANDBOX"
+    SBX = "RETAIL_DEMO_DB.SANDBOX"
 
     def test_run_scope_records_normalised_unique_entries(self):
         run_cli("run", "init", "--key", KEY, "--title", "t")
@@ -164,34 +169,34 @@ class ScopeAndCleanupTests(CliBase):
 
     def test_sql_dry_run_applies_the_scope_guard(self):
         run_cli("run", "init", "--key", KEY, "--title", "t")
-        code, data, _ = run_cli("sql", "--key", KEY, "--dry-run", "--sql", f"INSERT INTO {self.TOS}.SHARED VALUES (1);")
+        code, data, _ = run_cli("sql", "--key", KEY, "--dry-run", "--sql", f"INSERT INTO {self.SBX}.SHARED VALUES (1);")
         self.assertEqual(code, 1)
         self.assertTrue(any("scope-write" in v for v in data["violations"]))
-        code, data, _ = run_cli("sql", "--key", KEY, "--dry-run", "--sql", f"INSERT INTO {self.TOS}.X_VALIDATION_DEMO_70 VALUES (1);")
+        code, data, _ = run_cli("sql", "--key", KEY, "--dry-run", "--sql", f"INSERT INTO {self.SBX}.X_VALIDATION_DEMO_70 VALUES (1);")
         self.assertEqual(code, 0, data)
 
     def test_cleanup_drops_newest_first_skips_dropped_and_never_touches_other_objects(self):
         run_cli("run", "init", "--key", KEY, "--title", "t")
         log = self.root / ".automation" / "runs" / KEY / "statements.jsonl"
         records = [
-            {"status": "ok", "created": [f"TABLE {self.TOS}.A_VALIDATION_DEMO_70", f"VIEW {self.TOS}.V_VALIDATION_DEMO_70"]},
-            {"status": "ok", "created": [f"PROCEDURE {self.TOS}.P_VALIDATION_DEMO_70(VARCHAR)"]},
-            {"status": "ok", "dropped": [f"VIEW {self.TOS}.V_VALIDATION_DEMO_70"]},
-            {"status": "error", "created": [f"TABLE {self.TOS}.NEVER_CREATED_VALIDATION_DEMO_70"]},
+            {"status": "ok", "created": [f"TABLE {self.SBX}.A_VALIDATION_DEMO_70", f"VIEW {self.SBX}.V_VALIDATION_DEMO_70"]},
+            {"status": "ok", "created": [f"PROCEDURE {self.SBX}.P_VALIDATION_DEMO_70(VARCHAR)"]},
+            {"status": "ok", "dropped": [f"VIEW {self.SBX}.V_VALIDATION_DEMO_70"]},
+            {"status": "error", "created": [f"TABLE {self.SBX}.NEVER_CREATED_VALIDATION_DEMO_70"]},
         ]
         log.write_text("\n".join(json.dumps(r) for r in records) + "\n", encoding="utf-8")
         code, data, _ = run_cli("cleanup", "--key", KEY)
         self.assertEqual(code, 0)
         self.assertTrue(data["dry_run"])
         self.assertEqual(data["drop"], [
-            f"DROP PROCEDURE IF EXISTS {self.TOS}.P_VALIDATION_DEMO_70(VARCHAR);",
-            f"DROP TABLE IF EXISTS {self.TOS}.A_VALIDATION_DEMO_70;",
+            f"DROP PROCEDURE IF EXISTS {self.SBX}.P_VALIDATION_DEMO_70(VARCHAR);",
+            f"DROP TABLE IF EXISTS {self.SBX}.A_VALIDATION_DEMO_70;",
         ])
 
     def test_cleanup_refuses_an_object_that_is_not_key_named(self):
         run_cli("run", "init", "--key", KEY, "--title", "t")
         log = self.root / ".automation" / "runs" / KEY / "statements.jsonl"
-        log.write_text(json.dumps({"status": "ok", "created": [f"TABLE {self.TOS}.SHARED_TABLE"]}) + "\n", encoding="utf-8")
+        log.write_text(json.dumps({"status": "ok", "created": [f"TABLE {self.SBX}.SHARED_TABLE"]}) + "\n", encoding="utf-8")
         code, data, _ = run_cli("cleanup", "--key", KEY, "--apply")
         self.assertEqual(code, 1)
         self.assertFalse(data["go"])
@@ -214,11 +219,11 @@ class ScopeAndCleanupTests(CliBase):
         conn = Conn()
         run_cli("run", "init", "--key", KEY, "--title", "t")
         log = self.root / ".automation" / "runs" / KEY / "statements.jsonl"
-        log.write_text(json.dumps({"status": "ok", "created": [f"TABLE {self.TOS}.A_VALIDATION_DEMO_70"]}) + "\n", encoding="utf-8")
+        log.write_text(json.dumps({"status": "ok", "created": [f"TABLE {self.SBX}.A_VALIDATION_DEMO_70"]}) + "\n", encoding="utf-8")
         with mock.patch.object(sf_runner, "default_connect", lambda config: conn):
             code, data, _ = run_cli("cleanup", "--key", KEY, "--apply")
         self.assertEqual(code, 0, data)
-        self.assertIn(f"DROP TABLE IF EXISTS {self.TOS}.A_VALIDATION_DEMO_70", conn.executed)
+        self.assertIn(f"DROP TABLE IF EXISTS {self.SBX}.A_VALIDATION_DEMO_70", conn.executed)
         # the drop is now logged, so a second cleanup has nothing left to do
         code, data, _ = run_cli("cleanup", "--key", KEY)
         self.assertEqual(data["drop"], [])

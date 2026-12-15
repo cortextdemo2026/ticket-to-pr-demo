@@ -1,4 +1,5 @@
--- 05  The incident. Run as DEMO_ETL_ROLE. Used live in the root-cause part of the demo.
+-- Trigger the incident. Run as DEMO_ETL_ROLE, after the pipeline is deployed and the 14 days of history are loaded.
+-- Used live in the root-cause part of the demo. Not part of the environment setup.
 --
 -- What happens: the European point-of-sale feed starts sending unit prices in cents and labels the
 -- currency USD_CENTS. The pipeline does not know that code, loads the numbers as dollars, and the
@@ -13,8 +14,9 @@ UPDATE RETAIL_DEMO_DB.RAW.SOURCE_SIMULATOR_CONFIG
    SET SETTING_VALUE = 'TRUE', UPDATED_AT = SYSDATE()
  WHERE SETTING_NAME = 'EU_POS_SENDS_CENTS';
 
--- 2) The daily pipeline runs (this is what the 06:00 schedule would do).
-EXECUTE TASK RETAIL_DEMO_DB.OPS.T_SOURCE_EXPORT;
+-- 2) The source drops yesterday's file, then the daily pipeline runs (what 05:00 and 06:00 would do).
+CALL RETAIL_DEMO_DB.RAW.SP_SOURCE_EXPORT(DATEADD('day', -1, CURRENT_DATE()), 300);
+EXECUTE TASK RETAIL_DEMO_DB.OPS.T_INGEST;
 
 -- 3) Wait about a minute, then check the run. Every task shows SUCCEEDED.
 SELECT NAME, STATE, SCHEDULED_TIME, COMPLETED_TIME, ERROR_MESSAGE

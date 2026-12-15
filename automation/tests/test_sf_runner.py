@@ -14,7 +14,7 @@ KEY = "DEMO-60"
 ROLE = "DEMO_AGENT_ROLE"
 CFG = RunnerConfig(role=ROLE, warehouse="DEMO_AGENT_WH", database="RETAIL_DEMO_DB", max_rows=3, preview_rows=2, prod_read_max_bytes=1000)
 
-TOS = "RETAIL_DEMO_DB.SANDBOX.T1"
+SBX = "RETAIL_DEMO_DB.SANDBOX.T1"
 PROD = "RETAIL_DEMO_DB.STAGING.T1"
 
 
@@ -112,7 +112,7 @@ class GuardIsPartOfExecution(Base):
         self.assertEqual(self.log()[0]["status"], "blocked")
 
     def test_one_blocked_statement_stops_the_whole_script(self):
-        outcome = self.run_script(f"SELECT 1 FROM {TOS} LIMIT 1; TRUNCATE TABLE {PROD};")
+        outcome = self.run_script(f"SELECT 1 FROM {SBX} LIMIT 1; TRUNCATE TABLE {PROD};")
         self.assertFalse(outcome["ok"])
         self.assertFalse(self.connected)
 
@@ -128,12 +128,12 @@ class GuardIsPartOfExecution(Base):
 class SessionTests(Base):
     def test_wrong_session_role_refuses_everything(self):
         with self.assertRaises(RunnerError):
-            self.run_script(f"SELECT 1 FROM {TOS} LIMIT 1;", conn=FakeConn(role="SYSADMIN"))
+            self.run_script(f"SELECT 1 FROM {SBX} LIMIT 1;", conn=FakeConn(role="SYSADMIN"))
         self.assertFalse(any("SELECT 1" in s for s in self.conn.executed))
         self.assertTrue(self.conn.closed)
 
     def test_secondary_roles_off_timeout_and_tag_are_set_before_any_statement(self):
-        self.run_script(f"SELECT 1 FROM {TOS} LIMIT 1;")
+        self.run_script(f"SELECT 1 FROM {SBX} LIMIT 1;")
         executed = self.conn.executed
         self.assertEqual(executed[1], "USE SECONDARY ROLES NONE")
         self.assertIn("STATEMENT_TIMEOUT_IN_SECONDS = 300", executed[2])
@@ -143,7 +143,7 @@ class SessionTests(Base):
 
 class ExecutionTests(Base):
     def test_a_stg_write_and_a_bounded_prod_read_run_and_are_logged(self):
-        sql = f"CREATE TABLE {TOS} AS SELECT * FROM {PROD} WHERE LOAD_DATE >= DATEADD(day,-7,CURRENT_DATE());"
+        sql = f"CREATE TABLE {SBX} AS SELECT * FROM {PROD} WHERE LOAD_DATE >= DATEADD(day,-7,CURRENT_DATE());"
         outcome = self.run_script(sql)
         self.assertTrue(outcome["ok"], outcome["results"])
         record = self.log()[0]
@@ -169,14 +169,14 @@ class ExecutionTests(Base):
         self.assertTrue(self.run_script(sql, conn=FakeConn(explain_bytes=500))["ok"])
 
     def test_error_stops_the_script_and_is_logged(self):
-        outcome = self.run_script(f"SELECT 1 FROM {TOS} LIMIT 1; SELECT 2 FROM {TOS} LIMIT 1; SELECT 3 FROM {TOS} LIMIT 1;", conn=FakeConn(fail_on="SELECT 2"))
+        outcome = self.run_script(f"SELECT 1 FROM {SBX} LIMIT 1; SELECT 2 FROM {SBX} LIMIT 1; SELECT 3 FROM {SBX} LIMIT 1;", conn=FakeConn(fail_on="SELECT 2"))
         self.assertFalse(outcome["ok"])
         self.assertEqual([r["status"] for r in self.log()], ["ok", "error"])
         self.assertFalse(any("SELECT 3" in s for s in self.conn.executed))
 
     def test_rows_are_capped_and_the_log_never_contains_row_content(self):
         rows = [("secret-1",), ("secret-2",), ("secret-3",), ("secret-4",), ("secret-5",)]
-        outcome = self.run_script(f"SELECT C FROM {TOS} LIMIT 10;", conn=FakeConn(rows=rows))
+        outcome = self.run_script(f"SELECT C FROM {SBX} LIMIT 10;", conn=FakeConn(rows=rows))
         result = outcome["results"][0]
         self.assertEqual(result.rows, 3)
         self.assertIn("truncated", result.detail)
@@ -185,17 +185,17 @@ class ExecutionTests(Base):
         self.assertNotIn("secret", raw)
 
     def test_connection_is_closed_even_on_error(self):
-        self.run_script(f"SELECT 1 FROM {TOS} LIMIT 1;", conn=FakeConn(fail_on="SELECT 1"))
+        self.run_script(f"SELECT 1 FROM {SBX} LIMIT 1;", conn=FakeConn(fail_on="SELECT 1"))
         self.assertTrue(self.conn.closed)
 
     def test_ctas_from_prod_is_costed_and_refused_over_the_cap(self):
-        sql = f"CREATE TABLE {TOS} AS SELECT * FROM {PROD} WHERE LOAD_DATE >= '2026-12-01';"
+        sql = f"CREATE TABLE {SBX} AS SELECT * FROM {PROD} WHERE LOAD_DATE >= '2026-12-01';"
         outcome = self.run_script(sql, conn=FakeConn(explain_bytes=10_000))
         self.assertEqual(outcome["results"][0].status, "refused")
         self.assertFalse(any(s.startswith("CREATE TABLE") for s in self.conn.executed))
 
     def test_insert_select_from_prod_that_cannot_be_costed_is_refused(self):
-        sql = f"INSERT INTO {TOS} SELECT * FROM {PROD} WHERE LOAD_DATE >= '2026-12-01';"
+        sql = f"INSERT INTO {SBX} SELECT * FROM {PROD} WHERE LOAD_DATE >= '2026-12-01';"
         outcome = self.run_script(sql, conn=FakeConn(explain_bytes=None))
         self.assertEqual(outcome["results"][0].status, "refused")
 
@@ -204,13 +204,13 @@ class ExecutionTests(Base):
             raise OSError("browser login cancelled")
 
         with self.assertRaises(RunnerError):
-            run_sql(f"SELECT 1 FROM {TOS} LIMIT 1;", key=KEY, repo_root=self.root, config=CFG, connect=boom)
+            run_sql(f"SELECT 1 FROM {SBX} LIMIT 1;", key=KEY, repo_root=self.root, config=CFG, connect=boom)
 
     def test_call_returns_its_result_row(self):
         conn = FakeConn()
         orig = conn.respond
         conn.respond = lambda sql: ([("OK 5 rows",)], [("RESULT",)], 1) if sql.startswith("CALL") else orig(sql)
-        outcome = self.run_script(f"CALL {TOS.rsplit('.', 1)[0]}.P1();", conn=conn)
+        outcome = self.run_script(f"CALL {SBX.rsplit('.', 1)[0]}.P1();", conn=conn)
         self.assertEqual(outcome["results"][0].preview, [["OK 5 rows"]])
 
 
@@ -218,7 +218,7 @@ class ScopedRunTests(Base):
     KEY_TABLE = "RETAIL_DEMO_DB.SANDBOX.T1_VALIDATION_DEMO_60"
 
     def test_a_shared_object_write_is_blocked_before_connecting(self):
-        outcome = self.run_script(f"INSERT INTO {TOS} VALUES (1);", scope=[])
+        outcome = self.run_script(f"INSERT INTO {SBX} VALUES (1);", scope=[])
         self.assertFalse(outcome["ok"])
         self.assertFalse(self.connected)
         self.assertIn("scope-write", self.log()[0]["detail"])
@@ -234,7 +234,7 @@ class ScopedRunTests(Base):
         self.assertTrue(outcome["ok"], outcome["results"])
 
     def test_without_a_scope_only_the_statement_guard_applies(self):
-        self.assertTrue(self.run_script(f"INSERT INTO {TOS} VALUES (1);")["ok"])
+        self.assertTrue(self.run_script(f"INSERT INTO {SBX} VALUES (1);")["ok"])
 
     def test_created_and_dropped_objects_are_logged_for_cleanup(self):
         sql = (f"CREATE OR REPLACE TABLE {self.KEY_TABLE} AS SELECT 1 AS A;"

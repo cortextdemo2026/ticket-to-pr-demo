@@ -235,6 +235,10 @@ def intake_report(key: str, issue: dict, git_evidence: dict, me: str, cfg: dict)
         notes.append(f"label {jira['eligible_label']!r} is not set")
     if not issue["description"].strip():
         notes.append("the ticket description is empty")
+    else:
+        for section in jira.get("required_description_sections", []):
+            if section.lower() not in issue["description"].lower():
+                notes.append(f"the description has no '{section}' section (object names, files and roles must be written there)")
     report["issue"] = {k: issue[k] for k in ("key", "summary", "status", "type", "assignee", "labels")}
     report["eligibility_notes"] = notes
     report["eligible"] = not notes

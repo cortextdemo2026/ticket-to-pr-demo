@@ -16,9 +16,7 @@ Everything is new: a new Snowflake trial account, a new Jira site, a new GitHub 
 - [ ] Key pair for the automation login: `python tools/make_keypair.py` prints an `ALTER USER <YOUR_USER> SET RSA_PUBLIC_KEY='...'` statement and a `.env` line. Run the statement in Snowsight, paste the line into `.env`.
 - [ ] Fill in `.env`: `DEMO_SNOWFLAKE_ACCOUNT`, `DEMO_SNOWFLAKE_USER`, `DEMO_SNOWFLAKE_PRIVATE_KEY_FILE`.
 - [ ] `python tools/make_connection.py` writes the profiles `demo` (agent role) and `demo-admin`.
-- [ ] Build the pipeline as `DEMO_ETL_ROLE`: `ETL/orders_pipeline/01_tables.sql`, `02_procedures.sql`, `03_tasks.sql`.
-- [ ] `setup/03_baseline_run.sql` (about 2 minutes), then `ETL/orders_pipeline/90_regression.sql`: every row PASS.
-- [ ] `setup/04_semantic_views_and_agent.sql` as `DEMO_ADMIN`. Ask the agent a question in Snowsight to confirm it answers.
+- [ ] `setup/03_source_system.sql` as `DEMO_ETL_ROLE` (the simulated order system). It ends with an empty `LIST` of the landing folder.
 - [ ] Test the automation login: `python automation/cli.py run init --key DEMO-0 --title "connection test"`, then `python automation/cli.py sql --key DEMO-0 --sql "SELECT CURRENT_ROLE(), CURRENT_WAREHOUSE()"` shows `DEMO_AGENT_ROLE`. (`.automation/` is git-ignored; delete `.automation/runs/DEMO-0` afterwards.)
 
 ## 2. GitHub (about 10 minutes)
@@ -34,7 +32,7 @@ Everything is new: a new Snowflake trial account, a new Jira site, a new GitHub 
 - [ ] Free Jira Cloud site with a new email: `https://<site>.atlassian.net`.
 - [ ] Project key `DEMO` (company-managed or team-managed, both work). Workflow must have a status named **In Progress**.
 - [ ] API token: account settings, Security, Create API token (label `ticket-to-pr-demo`). In `.env`: `DEMO_JIRA_URL`, `DEMO_JIRA_EMAIL`, `DEMO_JIRA_API_TOKEN`, `DEMO_JIRA_PROJECT=DEMO`.
-- [ ] Create the stories from `docs/demo/jira_stories.md`. Label `agent-eligible`.
+- [ ] Create the stories from `docs/demo/jira_stories.md` (each has a Technical Details section; keep it). Label `agent-eligible`.
 - [ ] Check: `python automation/cli.py jira whoami` and `jira get --key DEMO-1`.
 
 ## 4. Cortex Code Desktop (about 10 minutes)
@@ -46,11 +44,13 @@ Everything is new: a new Snowflake trial account, a new Jira site, a new GitHub 
 
 ## 5. First supervised run, then rehearsal
 
-- [ ] DEMO-1 end to end, watching every step. Fix anything it finds.
-- [ ] Run `setup/05_incident.sql`, then DEMO-3 end to end.
-- [ ] Run DEMO-2 (expect a stop).
+- [ ] DEMO-1 (pipeline) end to end, watching every step. Merge the PR, deploy the files as `DEMO_ETL_ROLE`, run the backfill and the regression file.
+- [ ] DEMO-2 (agent) end to end. Merge, deploy as `DEMO_ADMIN`, ask the three questions as `DEMO_ANALYST_ROLE`.
+- [ ] Run `demo_scripts/trigger_incident.sql`, then DEMO-3 (bug) end to end: read-only analysis, then the fix.
+- [ ] DEMO-5 (no acceptance criteria): expect a stop at the readiness gate.
+- [ ] If a live build fails: the fallback is `reference/` (the finished files). Rehearse using it once.
 - [ ] Record a video of the full flow. Save screenshots.
-- [ ] Teardown and rebuild once to prove the environment scripts work from nothing.
+- [ ] Teardown (`setup/99_teardown.sql`) and rebuild the environment once (`00` to `03`) to prove the scripts work from nothing.
 
 ## 6. After the event
 

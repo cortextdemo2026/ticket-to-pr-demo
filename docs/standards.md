@@ -11,16 +11,18 @@ Scripts enforce what can be checked mechanically (`python automation/cli.py chec
 | `STAGING` | Typed, cleaned, one row per business key | pipeline |
 | `CURATED` | Business aggregates the reports and agents read | pipeline |
 | `OPS` | Procedures, tasks, run log, data-quality results | pipeline |
-| `AI` | Semantic views and the Cortex Agent | admin |
+| `AI` | Semantic views and the Cortex Agent | admin (a person deploys after the merge) |
 | `SANDBOX` | Throwaway validation copies | ticket automation only |
 
 - Recurring pipeline code lives in `ETL/<pipeline>/NN_name.sql`, run in number order.
+- Semantic views and agents live in `AI/NN_name.sql`, deployed by a person as `DEMO_ADMIN`.
 - One-time repairs live in `Update_Scripts/<KEY>_<name>.sql`, never in the numbered sequence.
+- Every story carries a **Technical Details** section with the names to build. The build uses exactly those names; a deviation is written in `KNOWLEDGE.md`.
 - Documents live in `docs/tickets/<KEY>/<KEY>_<TYPE>.md`.
 
 ## 2. Test objects and the sandbox
 
-- The ticket automation may only create, change or drop objects in `RETAIL_DEMO_DB.SANDBOX`, and every one is named `<NAME>_VALIDATION_<KEY>` (for `DEMO-2`: `ORDERS_CLEAN_VALIDATION_DEMO_2`).
+- The ticket automation may only create, change or drop objects (tables, views, semantic views, agents, procedures, tasks, streams, stages) in `RETAIL_DEMO_DB.SANDBOX`, and every one is named `<NAME>_VALIDATION_<KEY>` (for `DEMO-2`: `ORDERS_CLEAN_VALIDATION_DEMO_2`).
 - Committed pipeline code never mentions `*_VALIDATION_*` objects or the `SANDBOX` schema. (check: `test-object`, `sandbox-reference`)
 - Every write statement uses a fully qualified name (`RETAIL_DEMO_DB.<SCHEMA>.<OBJECT>`), so a leftover `USE SCHEMA` can never decide where it lands.
 - Validation clones or samples a table first and tests on the copy. It is cleaned up (`cli.py cleanup`) when validation ends.

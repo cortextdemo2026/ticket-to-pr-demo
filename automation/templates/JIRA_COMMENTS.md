@@ -33,7 +33,7 @@ Reply on this ticket. The next run will pick it up once someone has commented.
 
 Label removed: agent-in-progress
 
-Gates: missing acceptance criteria; two reasonable implementations; new table, column or step without an answer to standards section 5; a change to the AI schema; a data repair without a dry-run plan; ticket too large for one run.
+Gates: missing acceptance criteria; two reasonable implementations; new table, column or step without an answer to standards section 5; no Technical Details section; objects the story depends on do not exist yet; a data repair without a dry-run plan; ticket too large for one run.
 
 ## 3. Finished (draft PR opened)
 

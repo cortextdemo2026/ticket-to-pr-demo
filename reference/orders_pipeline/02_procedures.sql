@@ -1,4 +1,4 @@
--- ETL/orders_pipeline/02_procedures.sql
+-- ETL/orders_pipeline/02_procedures.sql   (reference solution for DEMO-1)
 -- Pipeline procedures (Snowflake Scripting). Run as DEMO_ETL_ROLE after 01_tables.sql.
 -- Every procedure logs to OPS.RUN_LOG and re-raises on error, so a failed step fails the task.
 
@@ -21,94 +21,7 @@ BEGIN
 END;
 $$;
 
--- ---------------------------------------------------------------- 1. the (simulated) source system drops a file
-CREATE OR REPLACE PROCEDURE RETAIL_DEMO_DB.OPS.SP_SOURCE_EXPORT(
-    P_RUN_ID VARCHAR, P_BATCH_DATE DATE, P_ORDER_COUNT NUMBER)
-  RETURNS VARCHAR
-  LANGUAGE SQL
-  EXECUTE AS OWNER
-AS
-$$
-DECLARE
-  defect_rows NUMBER DEFAULT 0;
-  defect      BOOLEAN DEFAULT FALSE;
-  n_rows      NUMBER DEFAULT 0;
-  file_name   VARCHAR;
-  stmt        VARCHAR;
-  err         VARCHAR;
-BEGIN
-  SELECT COUNT(*) INTO :defect_rows
-    FROM RETAIL_DEMO_DB.RAW.SOURCE_SIMULATOR_CONFIG
-   WHERE SETTING_NAME = 'EU_POS_SENDS_CENTS' AND SETTING_VALUE = 'TRUE';
-  defect := (defect_rows > 0);
-
-  CREATE OR REPLACE TEMPORARY TABLE RETAIL_DEMO_DB.RAW.TMP_SOURCE_BATCH (
-    ORDER_ID VARCHAR, CUSTOMER_ID VARCHAR, ORDER_TS VARCHAR, COUNTRY VARCHAR, CATEGORY VARCHAR,
-    QUANTITY VARCHAR, UNIT_PRICE VARCHAR, CURRENCY VARCHAR, STATUS VARCHAR, SOURCE_SYSTEM VARCHAR);
-
-  INSERT INTO RETAIL_DEMO_DB.RAW.TMP_SOURCE_BATCH
-  WITH g AS (
-    SELECT SEQ4() + 1 AS n FROM TABLE(GENERATOR(ROWCOUNT => 3000))
-  ),
-  r AS (
-    SELECT n,
-      GET(ARRAY_CONSTRUCT('US','CA','DE','FR','GB'), ABS(HASH(:P_BATCH_DATE, n, 'country')) % 5)::VARCHAR AS country,
-      GET(ARRAY_CONSTRUCT('Electronics','Home','Apparel','Grocery','Toys'), ABS(HASH(:P_BATCH_DATE, n, 'cat')) % 5)::VARCHAR AS category,
-      1 + ABS(HASH(:P_BATCH_DATE, n, 'qty')) % 4        AS qty,
-      ABS(HASH(:P_BATCH_DATE, n, 'price')) % 41         AS price_jitter,
-      ABS(HASH(:P_BATCH_DATE, n, 'status')) % 100       AS status_roll,
-      ABS(HASH(:P_BATCH_DATE, n, 'channel')) % 10       AS channel_roll,
-      ABS(HASH(:P_BATCH_DATE, n, 'sec')) % 86400        AS sec,
-      ABS(HASH(n, 'customer')) % 500                    AS cust
-    FROM g
-    WHERE n <= :P_ORDER_COUNT
-  ),
-  b AS (
-    SELECT r.*,
-      IFF(channel_roll < 4, 'WEB', IFF(country IN ('US','CA'), 'POS_US', 'POS_EU')) AS source_system,
-      ROUND(CASE category WHEN 'Electronics' THEN 120 WHEN 'Home' THEN 45 WHEN 'Apparel' THEN 35
-                          WHEN 'Grocery' THEN 12 ELSE 25 END * (0.8 + price_jitter / 100), 2) AS price_usd
-    FROM r
-  ),
-  f AS (
-    SELECT n,
-      'O' || TO_CHAR(:P_BATCH_DATE, 'YYYYMMDD') || '-' || LPAD(n::VARCHAR, 5, '0')                    AS order_id,
-      'C' || LPAD(cust::VARCHAR, 4, '0')                                                              AS customer_id,
-      TO_CHAR(DATEADD('second', sec, :P_BATCH_DATE::TIMESTAMP_NTZ), 'YYYY-MM-DD HH24:MI:SS')          AS order_ts,
-      IFF(n % 17 = 0, LOWER(country), country)                                                        AS country,
-      category,
-      qty::VARCHAR                                                                                    AS quantity,
-      IFF(:defect AND source_system = 'POS_EU', ROUND(price_usd * 100, 0), price_usd)::VARCHAR        AS unit_price,
-      IFF(:defect AND source_system = 'POS_EU', 'USD_CENTS', 'USD')                                   AS currency,
-      IFF(status_roll < 8, 'CANCELLED', IFF(status_roll < 12, 'RETURNED', IFF(status_roll < 40, 'SHIPPED', 'COMPLETED'))) AS status,
-      source_system
-    FROM b
-  )
-  SELECT order_id, customer_id, order_ts, country, category, quantity, unit_price, currency, status, source_system FROM f
-  UNION ALL
-  -- the source re-sends about 2% of its orders: the clean step must deduplicate
-  SELECT order_id, customer_id, order_ts, country, category, quantity, unit_price, currency, status, source_system FROM f WHERE n % 50 = 0;
-
-  SELECT COUNT(*) INTO :n_rows FROM RETAIL_DEMO_DB.RAW.TMP_SOURCE_BATCH;
-
-  file_name := 'orders_' || TO_CHAR(:P_BATCH_DATE, 'YYYYMMDD') || '_' || TO_CHAR(SYSDATE(), 'HH24MISSFF3') || '.csv';
-  stmt := 'COPY INTO @RETAIL_DEMO_DB.RAW.ORDERS_STAGE/inbound/' || file_name
-       || ' FROM RETAIL_DEMO_DB.RAW.TMP_SOURCE_BATCH'
-       || ' FILE_FORMAT = (FORMAT_NAME = ''RETAIL_DEMO_DB.RAW.FF_ORDERS_UNLOAD'')'
-       || ' HEADER = TRUE SINGLE = TRUE OVERWRITE = TRUE';
-  EXECUTE IMMEDIATE :stmt;
-
-  CALL RETAIL_DEMO_DB.OPS.SP_LOG(:P_RUN_ID, 'SOURCE_EXPORT', 'OK', :n_rows, :file_name);
-  RETURN file_name || ' (' || n_rows || ' rows)';
-EXCEPTION
-  WHEN OTHER THEN
-    err := SQLERRM;
-    CALL RETAIL_DEMO_DB.OPS.SP_LOG(:P_RUN_ID, 'SOURCE_EXPORT', 'FAILED', 0, :err);
-    RAISE;
-END;
-$$;
-
--- ---------------------------------------------------------------- 2. load landed files into RAW
+-- ---------------------------------------------------------------- 1. load landed files into RAW
 CREATE OR REPLACE PROCEDURE RETAIL_DEMO_DB.OPS.SP_INGEST(P_RUN_ID VARCHAR)
   RETURNS VARCHAR
   LANGUAGE SQL
@@ -143,7 +56,7 @@ EXCEPTION
 END;
 $$;
 
--- ---------------------------------------------------------------- 3. type, deduplicate, merge into STAGING
+-- ---------------------------------------------------------------- 2. type, deduplicate, merge into STAGING
 CREATE OR REPLACE PROCEDURE RETAIL_DEMO_DB.OPS.SP_CLEAN_MERGE(P_RUN_ID VARCHAR)
   RETURNS VARCHAR
   LANGUAGE SQL
@@ -226,7 +139,7 @@ EXCEPTION
 END;
 $$;
 
--- ---------------------------------------------------------------- 4. curated daily sales (rolling 30 day rebuild)
+-- ---------------------------------------------------------------- 3. curated daily sales (rolling 30 day rebuild)
 CREATE OR REPLACE PROCEDURE RETAIL_DEMO_DB.OPS.SP_DAILY_SALES(P_RUN_ID VARCHAR)
   RETURNS VARCHAR
   LANGUAGE SQL
@@ -261,7 +174,7 @@ EXCEPTION
 END;
 $$;
 
--- ---------------------------------------------------------------- 5. data-quality checks
+-- ---------------------------------------------------------------- 4. data-quality checks
 -- Failed checks are recorded and logged as WARN. They do not stop the task graph:
 -- that is deliberate, so the incident can pass unnoticed until somebody looks at the numbers.
 CREATE OR REPLACE PROCEDURE RETAIL_DEMO_DB.OPS.SP_DQ_CHECK(P_RUN_ID VARCHAR)

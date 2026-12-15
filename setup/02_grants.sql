@@ -43,7 +43,8 @@ GRANT SELECT ON FUTURE TABLES IN SCHEMA RETAIL_DEMO_DB.CURATED TO ROLE DEMO_ANAL
 GRANT SELECT ON ALL    TABLES IN SCHEMA RETAIL_DEMO_DB.OPS     TO ROLE DEMO_ANALYST_ROLE;
 GRANT SELECT ON FUTURE TABLES IN SCHEMA RETAIL_DEMO_DB.OPS     TO ROLE DEMO_ANALYST_ROLE;
 
--- The AI schema is owned by the admin. Semantic views and the agent are created there by 04 and granted explicitly.
+-- The AI schema is owned by the admin. The semantic views and the agent are built live (story DEMO-2) and granted explicitly
+-- afterwards; the reference solution is reference/ai/04_semantic_views_and_agent.sql.
 
 -- The admin reads everything the ETL role creates (needed to define semantic views over it).
 -- It already inherits DEMO_ETL_ROLE (see 00), so no extra grant is needed.

@@ -4,16 +4,18 @@ A small retail orders pipeline on Snowflake, and an automation that takes a Jira
 
 Three things to see:
 
-1. **A data pipeline built as a Snowflake task graph**: source file, ingest, clean and merge, daily sales, data-quality checks.
-2. **A Snowflake Cortex Agent** that answers business and operations questions from governed semantic views.
+1. **A data pipeline built as a Snowflake task graph**, from a Jira story: ingest, clean and merge, daily sales, data-quality checks.
+2. **A Snowflake Cortex Agent**, from a Jira story, that answers business and operations questions from governed semantic views.
 3. **Root-cause analysis of a silent data defect**: no task fails, revenue is 100 times too high, and the automation finds the cause, fixes the pipeline and prepares the repair.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `setup/` | Scripts that build the whole Snowflake environment (roles, warehouses, database, grants, baseline data, semantic views, agent, the incident) and tear it down |
-| `ETL/orders_pipeline/` | Tables, procedures, task graph, regression query |
+| `setup/` | Scripts that build the Snowflake environment only (roles, warehouses, database, schemas, grants, the simulated order system) and tear it down |
+| `ETL/orders_pipeline/`, `AI/` | Empty at the start. The pipeline and the agent are built live from the Jira stories and arrive through pull requests |
+| `reference/` | The finished solution (pipeline, agent, backfill). A fallback only |
+| `demo_scripts/` | Scripts used live on stage (trigger the incident) |
 | `Update_Scripts/` | One-time repair scripts (never run by the automation) |
 | `automation/` | `cli.py` and its rules, templates and tests |
 | `docs/standards.md` | The pipeline standards |

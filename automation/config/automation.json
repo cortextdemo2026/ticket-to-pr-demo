@@ -10,6 +10,9 @@
     "in_progress_label": "agent-in-progress",
     "pr_opened_label": "agent-pr-opened",
     "claim_expiry_hours": 4,
+    "required_description_sections": [
+      "Technical Details"
+    ],
     "forbidden_target_statuses": [
       "Done",
       "Closed",

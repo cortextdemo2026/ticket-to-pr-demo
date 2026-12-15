@@ -1,10 +1,11 @@
 -- 99  Remove everything the demo created. Run as ACCOUNTADMIN. Safe to run twice.
--- Use it to reset between rehearsals (then run 00..04 again), or to leave the trial account clean.
+-- Use it to reset between rehearsals (then run 00..03 again), or to leave the trial account clean.
 
 USE ROLE ACCOUNTADMIN;
 
 -- Stop tasks first so nothing runs during the drop.
-ALTER TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_SOURCE_EXPORT SUSPEND;
+ALTER TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_INGEST SUSPEND;
+ALTER TASK IF EXISTS RETAIL_DEMO_DB.RAW.T_SOURCE_DROP SUSPEND;
 
 DROP DATABASE IF EXISTS RETAIL_DEMO_DB;
 DROP WAREHOUSE IF EXISTS DEMO_ETL_WH;

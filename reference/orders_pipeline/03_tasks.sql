@@ -1,9 +1,9 @@
--- ETL/orders_pipeline/03_tasks.sql
+-- ETL/orders_pipeline/03_tasks.sql   (reference solution for DEMO-1)
 -- The pipeline as a Snowflake task graph (DAG). Run as DEMO_ETL_ROLE after 02_procedures.sql.
 --
---   T_SOURCE_EXPORT (root, 06:00 UTC daily)
---        -> T_INGEST -> T_CLEAN_MERGE -> T_DAILY_SALES -> T_DQ_CHECK
+--   T_INGEST (root, 06:00 UTC daily) -> T_CLEAN_MERGE -> T_DAILY_SALES -> T_DQ_CHECK
 --
+-- The source system (setup/03_source_system.sql) drops its file at 05:00 UTC through RAW.T_SOURCE_DROP.
 -- Each task passes the graph run id to its procedure, so one run can be followed through OPS.RUN_LOG.
 
 USE ROLE DEMO_ETL_ROLE;
@@ -12,22 +12,12 @@ USE DATABASE RETAIL_DEMO_DB;
 USE SCHEMA RETAIL_DEMO_DB.OPS;
 
 -- Suspend the root first so the graph can be edited.
-ALTER TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_SOURCE_EXPORT SUSPEND;
-
-CREATE OR REPLACE TASK RETAIL_DEMO_DB.OPS.T_SOURCE_EXPORT
-  WAREHOUSE = DEMO_ETL_WH
-  SCHEDULE  = 'USING CRON 0 6 * * * UTC'
-  COMMENT   = 'Root: the source system drops yesterday''s orders file'
-AS
-  CALL RETAIL_DEMO_DB.OPS.SP_SOURCE_EXPORT(
-         SYSTEM$TASK_RUNTIME_INFO('CURRENT_TASK_GRAPH_RUN_GROUP_ID'),
-         DATEADD('day', -1, CURRENT_DATE()),
-         300);
+ALTER TASK IF EXISTS RETAIL_DEMO_DB.OPS.T_INGEST SUSPEND;
 
 CREATE OR REPLACE TASK RETAIL_DEMO_DB.OPS.T_INGEST
   WAREHOUSE = DEMO_ETL_WH
-  AFTER RETAIL_DEMO_DB.OPS.T_SOURCE_EXPORT
-  COMMENT = 'COPY landed files into RAW.ORDERS_RAW'
+  SCHEDULE  = 'USING CRON 0 6 * * * UTC'
+  COMMENT   = 'Root: COPY landed files into RAW.ORDERS_RAW'
 AS
   CALL RETAIL_DEMO_DB.OPS.SP_INGEST(SYSTEM$TASK_RUNTIME_INFO('CURRENT_TASK_GRAPH_RUN_GROUP_ID'));
 
@@ -57,7 +47,6 @@ AS
 ALTER TASK RETAIL_DEMO_DB.OPS.T_DQ_CHECK      RESUME;
 ALTER TASK RETAIL_DEMO_DB.OPS.T_DAILY_SALES   RESUME;
 ALTER TASK RETAIL_DEMO_DB.OPS.T_CLEAN_MERGE   RESUME;
-ALTER TASK RETAIL_DEMO_DB.OPS.T_INGEST        RESUME;
--- ALTER TASK RETAIL_DEMO_DB.OPS.T_SOURCE_EXPORT RESUME;   -- uncomment to run daily at 06:00 UTC
+-- ALTER TASK RETAIL_DEMO_DB.OPS.T_INGEST RESUME;   -- uncomment to run daily at 06:00 UTC
 
 SHOW TASKS IN SCHEMA RETAIL_DEMO_DB.OPS;

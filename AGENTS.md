@@ -6,8 +6,9 @@ Context for any AI coding agent (Cortex Code, Cursor, others) working in this re
 
 A small retail orders data pipeline on Snowflake, plus an automation that turns a Jira story into a reviewed **draft** pull request.
 
-- `setup/`: numbered scripts that build the whole Snowflake environment from nothing (and `99_teardown.sql` that removes it).
-- `ETL/orders_pipeline/`: the pipeline (tables, procedures, task graph, regression query).
+- `setup/`: numbered scripts that build the Snowflake environment from nothing (roles, warehouses, database, schemas, grants, the simulated order system) and `99_teardown.sql` that removes it.
+- `ETL/orders_pipeline/` and `AI/`: built from the Jira stories (DEMO-1 pipeline, DEMO-2 agent). Empty until a story is merged.
+- `reference/`: the finished solution, a fallback only. Do not copy from it unless the user asks.
 - `automation/`: the ticket-to-PR scripts (`cli.py`), their rules, templates and tests.
 - `docs/standards.md`: the pipeline standards. `docs/guardrails.md`: what stops the automation.
 

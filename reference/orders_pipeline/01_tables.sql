@@ -1,5 +1,5 @@
--- ETL/orders_pipeline/01_tables.sql
--- Orders pipeline: file formats, stage, tables, stream.   Run as DEMO_ETL_ROLE.
+-- ETL/orders_pipeline/01_tables.sql   (reference solution for DEMO-1)
+-- Orders pipeline: file format, tables, stream.   Run as DEMO_ETL_ROLE, after setup/03_source_system.sql.
 --
 -- Flow:  source files -> @RAW.ORDERS_STAGE -> RAW.ORDERS_RAW -> (stream) -> STAGING.ORDERS_CLEAN -> CURATED.DAILY_SALES
 --        every step writes OPS.RUN_LOG, the last step writes OPS.DQ_RESULTS.
@@ -8,15 +8,9 @@ USE ROLE DEMO_ETL_ROLE;
 USE WAREHOUSE DEMO_ETL_WH;
 USE DATABASE RETAIL_DEMO_DB;
 
--- ---------------------------------------------------------------- file formats and stage
-CREATE OR REPLACE FILE FORMAT RETAIL_DEMO_DB.RAW.FF_ORDERS_UNLOAD
-  TYPE = CSV FIELD_OPTIONALLY_ENCLOSED_BY = '"' COMPRESSION = NONE;
-
+-- ---------------------------------------------------------------- file format (the stage @RAW.ORDERS_STAGE comes from the environment setup)
 CREATE OR REPLACE FILE FORMAT RETAIL_DEMO_DB.RAW.FF_ORDERS_LOAD
   TYPE = CSV FIELD_OPTIONALLY_ENCLOSED_BY = '"' SKIP_HEADER = 1 COMPRESSION = NONE;
-
-CREATE STAGE IF NOT EXISTS RETAIL_DEMO_DB.RAW.ORDERS_STAGE
-  COMMENT = 'Landing files from the (simulated) order source system, folder inbound/';
 
 -- ---------------------------------------------------------------- RAW: exactly what the source sent (all text)
 CREATE TABLE IF NOT EXISTS RETAIL_DEMO_DB.RAW.ORDERS_RAW (
@@ -33,18 +27,6 @@ CREATE TABLE IF NOT EXISTS RETAIL_DEMO_DB.RAW.ORDERS_RAW (
   SOURCE_FILE   VARCHAR,
   LOADED_AT     TIMESTAMP_NTZ DEFAULT SYSDATE()
 ) COMMENT = 'Rows as sent by the source, one row per line of each landed file (duplicates possible)';
-
--- Switches for the source simulator. The incident script flips one of them.
-CREATE TABLE IF NOT EXISTS RETAIL_DEMO_DB.RAW.SOURCE_SIMULATOR_CONFIG (
-  SETTING_NAME  VARCHAR,
-  SETTING_VALUE VARCHAR,
-  UPDATED_AT    TIMESTAMP_NTZ DEFAULT SYSDATE()
-) COMMENT = 'Demo only: lets the simulated source system misbehave on demand';
-
-MERGE INTO RETAIL_DEMO_DB.RAW.SOURCE_SIMULATOR_CONFIG t
-USING (SELECT 'EU_POS_SENDS_CENTS' AS SETTING_NAME, 'FALSE' AS SETTING_VALUE) s
-  ON t.SETTING_NAME = s.SETTING_NAME
-WHEN NOT MATCHED THEN INSERT (SETTING_NAME, SETTING_VALUE) VALUES (s.SETTING_NAME, s.SETTING_VALUE);
 
 -- Change capture for the clean step: new RAW rows only.
 CREATE STREAM IF NOT EXISTS RETAIL_DEMO_DB.RAW.ORDERS_RAW_STREAM
