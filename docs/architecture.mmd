@@ -1,0 +1,48 @@
+flowchart TD
+    USER(["User"])
+
+    subgraph LAPTOP["Laptop"]
+        COCO["Snowflake Cortex Code Desktop<br/>skill ticket-to-pr, hook, profile demo"]
+        CLI["automation/cli.py<br/>gates, SQL guard, run state, log"]
+    end
+
+    JIRA[("Jira Cloud<br/>project DEMO")]
+    GH[("GitHub repo<br/>main protected")]
+
+    subgraph SF["Snowflake free trial: RETAIL_DEMO_DB"]
+        direction LR
+        PIPE["Pipeline task graph<br/>RAW, STAGING, CURATED, OPS<br/>read only for the agent"]
+        SBX["SANDBOX<br/>validation copies only"]
+        AGENT["Cortex Agent<br/>semantic views"]
+    end
+
+    REV(["Human reviewer"])
+
+    USER -->|"1 work ticket DEMO-n"| COCO
+    COCO ==>|"2 every command"| CLI
+    COCO -.->|"read ticket (MCP)"| JIRA
+    COCO -.->|"read PRs (MCP)"| GH
+    CLI -->|"3 claim, comment, labels"| JIRA
+    CLI -->|"4 guarded SQL<br/>writes only SANDBOX"| SBX
+    PIPE -.->|"sample"| SBX
+    AGENT -.->|"answers from"| PIPE
+    CLI -->|"5 push branch,<br/>draft PR + docs"| GH
+    GH -->|"6 review"| REV
+    REV -->|"7 merge, admin deploys"| PIPE
+
+    classDef user fill:#f6f8fa,stroke:#57606a,color:#1b1f23
+    classDef coco fill:#e0f4fb,stroke:#0b7bb5,color:#0b4f73
+    classDef cli fill:#fff7e6,stroke:#c2410c,color:#7c2d12
+    classDef jira fill:#e8f0fe,stroke:#0052cc,color:#0b3a8c
+    classDef snow fill:#ffffff,stroke:#0b7bb5,color:#0b4f73
+    classDef sandbox fill:#ecfdf3,stroke:#15803d,color:#14532d
+    classDef gh fill:#f6f8fa,stroke:#24292f,color:#24292f
+    classDef rev fill:#fff1f2,stroke:#be123c,color:#881337
+    class USER user
+    class COCO coco
+    class CLI cli
+    class JIRA jira
+    class PIPE,AGENT snow
+    class SBX sandbox
+    class GH gh
+    class REV rev
