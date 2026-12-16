@@ -6,4 +6,4 @@ description: "Jira story to reviewed DRAFT pull request for this repository: int
 # ticket-to-pr (Cursor pointer)
 
 Cursor scans `.cursor/skills/` and not `.snowflake/`. This file does not copy the rules.
-Read `.snowflake/cortex/skills/ticket-to-pr/SKILL.md` and follow it, after `AGENTS.md` and `docs/standards.md`.
+Read `.cortex/skills/ticket-to-pr/SKILL.md` and follow it, after `AGENTS.md` and `docs/standards.md`.

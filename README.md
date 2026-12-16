@@ -23,7 +23,7 @@ Three things to see:
 | `docs/demo/` | Jira stories, run of show, setup checklist |
 | `docs/tickets/<KEY>/` | Documents the automation writes per ticket |
 | `tools/` | Key pair, connection profile and MCP configuration helpers, scrub check |
-| `.snowflake/cortex/skills/` | The `ticket-to-pr` skill for Cortex Code (Cursor pointer in `.cursor/skills/`) |
+| `.cortex/skills/` | The `ticket-to-pr` skill for Cortex Code (Cursor pointer in `.cursor/skills/`) |
 
 ## Start
 
