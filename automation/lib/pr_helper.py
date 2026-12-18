@@ -6,6 +6,8 @@ passed the S8 gate (cli.py run gate). Dry run unless apply=True.
 """
 from __future__ import annotations
 
+import base64
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -18,9 +20,34 @@ class PrError(RuntimeError):
     pass
 
 
+def demo_auth_env(token: str, base: dict | None = None) -> dict:
+    """Environment for one git/gh call so it uses the demo token, not another login on this computer.
+
+    The token stays in the environment. It is never placed in the command, which is what gets logged.
+    An empty credential.helper stops git from sending a different GitHub account.
+    """
+    env = dict(os.environ if base is None else base)
+    if not token:
+        return env
+    basic = base64.b64encode(f"x-access-token:{token}".encode("ascii")).decode("ascii")
+    env.update({
+        "GIT_TERMINAL_PROMPT": "0",
+        "GIT_CONFIG_COUNT": "2",
+        "GIT_CONFIG_KEY_0": "http.extraheader",
+        "GIT_CONFIG_VALUE_0": f"AUTHORIZATION: basic {basic}",
+        "GIT_CONFIG_KEY_1": "credential.helper",
+        "GIT_CONFIG_VALUE_1": "",
+        "GH_TOKEN": token,
+    })
+    return env
+
+
 def _default_runner(command: list[str]) -> tuple[int, str]:
     try:
-        proc = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        proc = subprocess.run(
+            command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+            env=demo_auth_env(os.environ.get("DEMO_GITHUB_TOKEN", "")),
+        )
     except FileNotFoundError:
         return 127, f"`{command[0]}` is not installed or not on PATH"
     return proc.returncode, (proc.stdout + proc.stderr).strip()

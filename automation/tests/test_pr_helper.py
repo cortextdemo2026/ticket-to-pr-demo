@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from lib.pr_helper import PrError, _default_runner, create_draft_pr, plan  # noqa: E402
+from lib.pr_helper import PrError, _default_runner, create_draft_pr, demo_auth_env, plan  # noqa: E402
 
 _BODY = Path(tempfile.mkdtemp()) / "pr.md"
 _BODY.write_text("body", encoding="utf-8")
@@ -24,6 +24,16 @@ class Fake:
         if self.fail_on and command[0] == self.fail_on:
             return 1, "denied"
         return 0, self.pr_output if command[0] == "gh" else ""
+
+
+class AuthEnvTests(unittest.TestCase):
+    def test_the_token_is_not_part_of_the_command(self):
+        env = demo_auth_env("demo-token-value", {})
+        commands = [" ".join(c) for c in plan(**ARGS)]
+        self.assertNotIn("demo-token-value", " ".join(commands))
+        self.assertEqual(env["GH_TOKEN"], "demo-token-value")
+        self.assertEqual(env["GIT_CONFIG_VALUE_1"], "")
+        self.assertTrue(env["GIT_CONFIG_VALUE_0"].startswith("AUTHORIZATION: basic "))
 
 
 class PlanTests(unittest.TestCase):
