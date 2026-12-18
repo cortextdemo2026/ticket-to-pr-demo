@@ -38,6 +38,30 @@ from lib.ticket_match import branch_name, handled_reasons, possible_duplicates  
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
+def load_demo_env(env: dict | None = None, env_file: Path | None = None) -> None:
+    """Fill empty DEMO_* variables from the repo .env, and point Snowflake at the demo home.
+
+    CoCo Desktop does not start inside start-demo-shell.ps1, so the variables are not in its
+    process. Reading .env here keeps the tokens out of the Windows user environment.
+    A variable that is already set wins, so the demo shell is unchanged.
+    """
+    env = os.environ if env is None else env
+    path = env_file or (REPO_ROOT / ".env")
+    if path.is_file():
+        for line in path.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            name, _, value = line.partition("=")
+            name, value = name.strip(), value.strip()
+            if name and value and not env.get(name):
+                env[name] = value
+    if not env.get("SNOWFLAKE_HOME"):
+        home = REPO_ROOT.parent / "home" / ".snowflake"
+        if home.is_dir():
+            env["SNOWFLAKE_HOME"] = str(home)
+
+
 def _remote_repo(cfg: dict) -> str:
     """owner/name of the GitHub repo: automation.json, or DEMO_GITHUB_REPO from the environment."""
     repo = cfg["git"].get("remote_repo") or os.environ.get("DEMO_GITHUB_REPO", "")
@@ -532,6 +556,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    load_demo_env()
     args = build_parser().parse_args(argv)
     return args.fn(args, load_config())
 
