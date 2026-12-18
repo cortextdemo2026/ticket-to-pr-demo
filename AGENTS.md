@@ -29,7 +29,7 @@ JIRA_PROJECT=DEMO
 
 | Skill | When to load |
 |---|---|
-| `ticket-to-pr` (`.snowflake/cortex/skills/ticket-to-pr/SKILL.md`; Cursor pointer in `.cursor/skills/`) | Working a Jira ticket end to end, or reviewing an automation-opened PR |
+| `ticket-to-pr` (`.cortex/skills/ticket-to-pr/SKILL.md`; Cursor pointer in `.cursor/skills/`) | Working a Jira ticket end to end, or reviewing an automation-opened PR |
 
 Read `docs/standards.md` before changing anything under `ETL/` or `Update_Scripts/`.
 
