@@ -6,11 +6,24 @@ import unittest
 from pathlib import Path
 
 CLI = Path(__file__).resolve().parents[1] / "cli.py"
+sys.path.insert(0, str(CLI.parent))
+import cli as cli_mod  # noqa: E402
 
 
 def run(*args, stdin=None):
     proc = subprocess.run([sys.executable, str(CLI), *args], input=stdin, capture_output=True, text=True, timeout=60)
     return proc.returncode, proc.stdout, proc.stderr
+
+
+class EnvLoadTests(unittest.TestCase):
+    def test_fills_only_empty_names_and_ignores_comments(self):
+        env = {"DEMO_JIRA_URL": "already"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / ".env"
+            path.write_text("# note\nDEMO_JIRA_URL=from-file\nDEMO_JIRA_EMAIL=a@b.c\n\nNOT_A_VALUE\n", encoding="utf-8")
+            cli_mod.load_demo_env(env, path)
+        self.assertEqual(env["DEMO_JIRA_URL"], "already")
+        self.assertEqual(env["DEMO_JIRA_EMAIL"], "a@b.c")
 
 
 class CliTests(unittest.TestCase):

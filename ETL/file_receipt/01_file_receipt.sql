@@ -1,0 +1,41 @@
+-- ETL/file_receipt/01_file_receipt.sql
+-- File receipt: one table tracking which source files have landed, and a procedure that
+-- records a file arrival. Safe to call twice for the same file. Run as DEMO_ETL_ROLE.
+
+USE ROLE DEMO_ETL_ROLE;
+USE WAREHOUSE DEMO_ETL_WH;
+USE DATABASE RETAIL_DEMO_DB;
+
+-- ---------------------------------------------------------------- OPS: file receipt
+CREATE TABLE IF NOT EXISTS RETAIL_DEMO_DB.OPS.FILE_RECEIPT (
+  FILE_NAME     VARCHAR       NOT NULL,
+  BATCH_DATE    DATE,
+  SOURCE_SYSTEM VARCHAR,
+  ROW_COUNT     NUMBER,
+  RECORDED_AT   TIMESTAMP_NTZ DEFAULT SYSDATE(),
+  CONSTRAINT PK_FILE_RECEIPT PRIMARY KEY (FILE_NAME)
+) COMMENT = 'One row per source file that has landed. Written by OPS.SP_RECORD_FILE';
+
+-- ---------------------------------------------------------------- procedure: record a file arrival
+CREATE OR REPLACE PROCEDURE RETAIL_DEMO_DB.OPS.SP_RECORD_FILE(
+    P_FILE_NAME VARCHAR, P_BATCH_DATE DATE, P_SOURCE_SYSTEM VARCHAR, P_ROW_COUNT NUMBER)
+  RETURNS VARCHAR
+  LANGUAGE SQL
+  EXECUTE AS OWNER
+AS
+$$
+BEGIN
+  MERGE INTO RETAIL_DEMO_DB.OPS.FILE_RECEIPT t
+  USING (SELECT :P_FILE_NAME AS FILE_NAME, :P_BATCH_DATE AS BATCH_DATE,
+                :P_SOURCE_SYSTEM AS SOURCE_SYSTEM, :P_ROW_COUNT AS ROW_COUNT) s
+  ON t.FILE_NAME = s.FILE_NAME
+  WHEN MATCHED THEN UPDATE SET
+       t.BATCH_DATE = s.BATCH_DATE, t.SOURCE_SYSTEM = s.SOURCE_SYSTEM,
+       t.ROW_COUNT = s.ROW_COUNT, t.RECORDED_AT = SYSDATE()
+  WHEN NOT MATCHED THEN INSERT
+       (FILE_NAME, BATCH_DATE, SOURCE_SYSTEM, ROW_COUNT, RECORDED_AT)
+       VALUES
+       (s.FILE_NAME, s.BATCH_DATE, s.SOURCE_SYSTEM, s.ROW_COUNT, SYSDATE());
+  RETURN 'recorded ' || :P_FILE_NAME;
+END;
+$$;
